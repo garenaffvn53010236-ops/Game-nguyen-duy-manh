@@ -144,14 +144,14 @@
     
     <!-- Cột trái (Desktop) / Thanh thông số gọn (Mobile): Điểm số, Mốc quà 2000đ & Quả tiếp theo -->
     <section id="topStatsSection" class="w-full max-w-[420px] lg:max-w-none lg:col-span-3 grid grid-cols-3 lg:grid-cols-1 gap-1.5 sm:gap-2.5 shrink-0">
-      <!-- Bảng Điểm & Thanh mốc quà 2000đ -->
+      <!-- Bảng Điểm & Thanh mốc quà 5000đ -->
       <div class="bg-white/90 backdrop-blur-sm rounded-xl sm:rounded-2xl px-2 py-1 sm:p-3 shadow-xs border-2 border-amber-200/80 flex flex-col items-center justify-center text-center">
         <span class="text-[9px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-600 leading-none">Điểm số</span>
         <span id="scoreDisplay" class="font-display text-base sm:text-2xl lg:text-3xl font-bold text-amber-900 leading-tight">0</span>
         <div class="w-full mt-0.5 sm:mt-1">
           <div class="flex justify-between text-[8px] sm:text-[10px] font-bold text-amber-700 leading-none mb-0.5">
             <span>🎁 Quà:</span>
-            <span id="nextMilestoneText">2.000đ</span>
+            <span id="nextMilestoneText">5.000đ</span>
           </div>
           <div class="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
             <div id="milestoneBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-300" style="width: 0%"></div>
@@ -163,7 +163,7 @@
       <div class="bg-white/90 backdrop-blur-sm rounded-xl sm:rounded-2xl px-2 py-1 sm:p-3 shadow-xs border-2 border-rose-200/80 flex flex-col items-center justify-center text-center">
         <span class="text-[9px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-500 leading-none">Kỷ lục 🏆</span>
         <span id="highScoreDisplay" class="font-display text-base sm:text-2xl lg:text-3xl font-bold text-rose-700 leading-tight">0</span>
-        <span class="text-[8px] sm:text-[10px] font-semibold text-rose-400 leading-none mt-0.5">+2.000đ = 1 Quà</span>
+        <span class="text-[8px] sm:text-[10px] font-semibold text-rose-400 leading-none mt-0.5">+5.000đ = 1 Quà</span>
       </div>
 
       <!-- Quả tiếp theo -->
@@ -264,7 +264,7 @@
       </div>
 
       <div class="mt-2.5 pt-2 border-t border-amber-100 text-[11px] text-amber-800 bg-amber-50/90 p-2 rounded-xl border border-amber-200/70 leading-snug">
-        🎁 <b>Mỗi mốc 2.000 điểm:</b> Nhận ngay 1 vật phẩm hỗ trợ ngẫu nhiên vào khay dưới!
+        🎁 <b>Mỗi mốc 5.000 điểm:</b> Nhận ngay 1 vật phẩm hỗ trợ ngẫu nhiên vào khay dưới!
       </div>
     </section>
   </main>
@@ -318,7 +318,7 @@
         </li>
         <li class="flex items-start gap-2.5">
           <span class="text-lg">🎁</span>
-          <span><b>Thưởng Mốc 2.000 Điểm:</b> Cứ đạt 2.000, 4.000, 6.000... điểm, bạn nhận 1 vật phẩm ngẫu nhiên trong 6 loại: <b>Búa, Kiếm, Bom, Chuột Thần Tài, Túi Chọn Quả</b> và <b>Lá Bài Hợp Nhất (Hiếm)</b>.</span>
+          <span><b>Thưởng Mốc 5.000 Điểm:</b> Cứ đạt 5.000, 10.000, 15.000... điểm, bạn nhận 1 vật phẩm ngẫu nhiên trong 6 loại: <b>Búa, Kiếm, Bom, Chuột Thần Tài, Túi Chọn Quả</b> và <b>Lá Bài Hợp Nhất (Hiếm)</b>.</span>
         </li>
         <li class="flex items-start gap-2.5">
           <span class="text-lg">👆</span>
@@ -431,8 +431,26 @@
     const DANGER_LINE_Y = 92;
     const SPAWN_Y = 46;
     const WALL_THICKNESS = 48;
-    const MAX_DROP_LEVEL = 4; // Thả ngẫu nhiên 5 loại đầu (Việt quất -> Quýt ngọt)
-    const SCORE_MILESTONE_STEP = 2000;
+    const MAX_DROP_LEVEL = 4; // Thả trong 5 loại đầu (Việt quất -> Quýt ngọt) với tỉ lệ cân bằng
+    const SCORE_MILESTONE_STEP = 5000;
+
+    // Hàm chọn cấp quả mới ở mức độ khó bình thường (ưu tiên quả nhỏ, thỉnh thoảng ra quả cấp 3-4)
+    function pickBalancedDropLevel() {
+      const dropWeights = [
+        { level: 0, weight: 30 }, // Việt quất
+        { level: 1, weight: 26 }, // Anh đào
+        { level: 2, weight: 20 }, // Dâu tây
+        { level: 3, weight: 14 }, // Nho tím
+        { level: 4, weight: 10 }  // Quýt ngọt
+      ];
+      const total = dropWeights.reduce((acc, item) => acc + item.weight, 0);
+      let r = Math.random() * total;
+      for (const item of dropWeights) {
+        if (r < item.weight) return item.level;
+        r -= item.weight;
+      }
+      return 0;
+    }
 
     /**
      * ============================================================================
@@ -1295,8 +1313,8 @@
       setupWalls() {
         const wallOptions = {
           isStatic: true,
-          friction: 0.5,
-          restitution: 0.12,
+          friction: 0.42,
+          restitution: 0.22,
           label: 'wall'
         };
         const floor = Bodies.rectangle(LOGIC_WIDTH / 2, LOGIC_HEIGHT + WALL_THICKNESS / 2 - 4, LOGIC_WIDTH + WALL_THICKNESS * 2, WALL_THICKNESS, wallOptions);
@@ -1347,9 +1365,10 @@
             const distSq = dx * dx + dy * dy;
 
             const rSum = FRUITS[bodyA.fruitLevel].radius + FRUITS[bodyB.fruitLevel].radius;
-            const generousThreshold = rSum * 1.08;
+            // Ngưỡng hợp nhất 1.035x giúp chạm vừa phải để hợp nhất, giữ độ thử thách bình thường
+            const balancedThreshold = rSum * 1.035;
 
-            if (distSq <= generousThreshold * generousThreshold) {
+            if (distSq <= balancedThreshold * balancedThreshold) {
               bodyA.isMerging = true;
               bodyB.isMerging = true;
               this.handleFruitMerge(bodyA, bodyB);
@@ -1412,10 +1431,10 @@
       createFruitBody(x, y, level, isFreshlyDropped = true) {
         const fruit = FRUITS[level];
         const body = Bodies.circle(x, y, fruit.radius, {
-          restitution: 0.14,
-          friction: 0.45,
-          frictionAir: 0.008,
-          density: 0.0014 + level * 0.0002,
+          restitution: 0.22,
+          friction: 0.38,
+          frictionAir: 0.006,
+          density: 0.0015 + level * 0.00025,
           label: 'fruit'
         });
         body.fruitLevel = level;
@@ -1429,7 +1448,7 @@
 
       /**
        * ==========================================================================
-       * HỆ THỐNG THƯỞNG VẬT PHẨM MỖI MỐC 2000 ĐIỂM & XỬ LÝ 6 VẬT PHẨM HỖ TRỢ
+       * HỆ THỐNG THƯỞNG VẬT PHẨM MỖI MỐC 5000 ĐIỂM & XỬ LÝ 6 VẬT PHẨM HỖ TRỢ
        * ==========================================================================
        */
       addScore(points) {
@@ -2116,7 +2135,7 @@
         sound.playDrop();
 
         this.currentFruitLevel = this.nextFruitLevel;
-        this.nextFruitLevel = Math.floor(Math.random() * (MAX_DROP_LEVEL + 1));
+        this.nextFruitLevel = pickBalancedDropLevel();
         this.updateNextFruitUI();
 
         const nextR = FRUITS[this.currentFruitLevel].radius;
@@ -2307,8 +2326,8 @@
         this.dangerTimer = 0;
         this.comboCount = 0;
 
-        this.currentFruitLevel = Math.floor(Math.random() * (MAX_DROP_LEVEL + 1));
-        this.nextFruitLevel = Math.floor(Math.random() * (MAX_DROP_LEVEL + 1));
+        this.currentFruitLevel = pickBalancedDropLevel();
+        this.nextFruitLevel = pickBalancedDropLevel();
 
         document.getElementById('scoreDisplay').textContent = '0';
         document.getElementById('highScoreDisplay').textContent = this.highScore.toLocaleString('vi-VN');
