@@ -30,7 +30,7 @@
       color: #5C4033;
     }
 
-    h1, .font-display {
+    h1, h2, h3, .font-display {
       font-family: 'Fredoka', sans-serif;
     }
 
@@ -70,6 +70,52 @@
       box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
     }
 
+    /* Nút CHƠI NGAY 3D nổi khối cảm giác nhấn cực đã tay */
+    .btn-play-tactile {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #34D399 0%, #10B981 55%, #059669 100%);
+      box-shadow:
+        0 7px 0 #047857,
+        0 12px 24px rgba(5, 150, 105, 0.42),
+        inset 0 2px 1px rgba(255, 255, 255, 0.55);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-play-tactile:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.04);
+      box-shadow:
+        0 9px 0 #047857,
+        0 16px 28px rgba(5, 150, 105, 0.5),
+        inset 0 2px 2px rgba(255, 255, 255, 0.7);
+    }
+    .btn-play-tactile:active,
+    .btn-play-tactile.is-pressed {
+      transform: translateY(6px) scale(0.97);
+      box-shadow:
+        0 1px 0 #047857,
+        0 4px 10px rgba(5, 150, 105, 0.35),
+        inset 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Hiệu ứng ánh sáng quét ngang (Shimmer) trên nút chơi */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      45%, 100% { transform: translateX(260%) skewX(-22deg); }
+    }
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.48) 50%, rgba(255,255,255,0) 100%);
+      animation: shimmerSweep 2.8s infinite ease-in-out;
+      pointer-events: none;
+    }
+
     /* Hiệu ứng viền ánh kim cho lá bài hiếm */
     @keyframes rareShimmer {
       0%, 100% { box-shadow: 0 0 6px rgba(245, 158, 11, 0.45), inset 0 0 5px rgba(253, 224, 71, 0.4); }
@@ -102,7 +148,24 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-animate {
-      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes startScreenFadeOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.06); }
+    }
+    .start-exit {
+      animation: startScreenFadeOut 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-4px) rotate(1deg); }
+    }
+    .badge-float {
+      animation: floatBadge 3s ease-in-out infinite;
     }
   </style>
 </head>
@@ -111,9 +174,9 @@
   <!-- 1. Header gọn gàng trên cùng -->
   <header id="appHeader" class="w-full max-w-5xl flex items-center justify-between gap-2 shrink-0">
     <div class="flex items-center gap-2">
-      <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-400 to-red-500 flex items-center justify-center text-white text-lg sm:text-xl shadow-sm border-2 border-white">
+      <button id="btnHome" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-400 to-red-500 flex items-center justify-center text-white text-lg sm:text-xl shadow-sm border-2 border-white btn-kawaii" title="Về màn hình chính">
         🍉
-      </div>
+      </button>
       <div>
         <h1 class="text-base sm:text-2xl font-bold text-amber-900 tracking-tight leading-none">
           Suika Kawaii
@@ -142,7 +205,7 @@
   <!-- 2. Khu vực chơi chính vừa khít 100dvh -->
   <main class="w-full max-w-5xl flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 gap-1.5 sm:gap-3 items-center justify-between lg:justify-center overflow-hidden">
     
-    <!-- Cột trái (Desktop) / Thanh thông số gọn (Mobile): Điểm số, Mốc quà 2000đ & Quả tiếp theo -->
+    <!-- Cột trái (Desktop) / Thanh thông số gọn (Mobile): Điểm số, Mốc quà 5000đ & Quả tiếp theo -->
     <section id="topStatsSection" class="w-full max-w-[420px] lg:max-w-none lg:col-span-3 grid grid-cols-3 lg:grid-cols-1 gap-1.5 sm:gap-2.5 shrink-0">
       <!-- Bảng Điểm & Thanh mốc quà 5000đ -->
       <div class="bg-white/90 backdrop-blur-sm rounded-xl sm:rounded-2xl px-2 py-1 sm:p-3 shadow-xs border-2 border-amber-200/80 flex flex-col items-center justify-center text-center">
@@ -193,7 +256,7 @@
         </div>
       </div>
 
-      <!-- Hộp chứa Canvas (Kích thước được JS tính toán tự động khớp khoảng trống còn lại) -->
+      <!-- Hộp chứa Canvas -->
       <div id="gameContainer" class="game-box-wrapper my-1" style="width: 315px; height: 420px;">
         <canvas id="gameCanvas"></canvas>
 
@@ -250,7 +313,7 @@
       </div>
     </section>
 
-    <!-- Cột phải (Chỉ hiện trực tiếp trên màn hình lớn lg+, trên mobile mở qua nút "14 Quả" để không tràn 100dvh) -->
+    <!-- Cột phải (Desktop) -->
     <section class="hidden lg:block lg:col-span-3 bg-white/90 backdrop-blur-sm rounded-2xl p-3 shadow-sm border-2 border-amber-200/80">
       <div class="flex items-center justify-between mb-2">
         <h3 class="font-display text-base font-bold text-amber-900 flex items-center gap-1.5">
@@ -269,7 +332,7 @@
     </section>
   </main>
 
-  <!-- Modal Vòng Tiến Hóa 14 Quả (Dành cho màn hình nhỏ để không chiếm chỗ 100dvh) -->
+  <!-- Modal Vòng Tiến Hóa 14 Quả (Mobile) -->
   <div id="evolutionModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 border-4 border-amber-300 shadow-2xl modal-animate">
       <div class="flex justify-between items-center mb-2.5">
@@ -285,7 +348,7 @@
     </div>
   </div>
 
-  <!-- Bảng Hướng Dẫn Khi Nhấn Giữ Vật Phẩm (Long-Press Tooltip Modal) -->
+  <!-- Bảng Hướng Dẫn Khi Nhấn Giữ Vật Phẩm -->
   <div id="itemTooltipModal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl max-w-xs w-full p-5 border-4 border-amber-300 shadow-2xl modal-animate text-center">
       <div id="tooltipIcon" class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-4xl shadow-inner">
@@ -335,361 +398,466 @@
     </div>
   </div>
 
+  <!-- ========================================================================= -->
+  <!-- MÀN HÌNH MỞ ĐẦU SỐNG ĐỘNG (START SCREEN WITH INTERACTIVE FRUIT CANVAS)    -->
+  <!-- ========================================================================= -->
+  <div id="startScreenOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-hidden" style="background: radial-gradient(circle at 50% 42%, #FFF9EC 0%, #FFE4D6 58%, #FFC9C9 100%);">
+    <!-- Canvas nền vẽ vòng hoa quả viền quanh card + hoa quả lơ lửng tương tác -->
+    <canvas id="startBgCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+    <!-- Thẻ giới thiệu trung tâm -->
+    <div id="startCard" class="relative z-10 bg-white/92 backdrop-blur-md rounded-[32px] max-w-[360px] sm:max-w-[400px] w-full p-5 sm:p-7 border-4 border-amber-300 shadow-[0_20px_50px_rgba(180,83,9,0.25)] modal-animate text-center">
+      <!-- Huy hiệu nhỏ trên cùng -->
+      <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-rose-100 text-amber-900 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full border border-amber-300/80 mb-2 badge-float shadow-xs">
+        <span>✨</span>
+        <span>14 Cấp Hoa Quả • Vật Phẩm Hỗ Trợ</span>
+        <span>✨</span>
+      </div>
+
+      <!-- Tiêu đề Game rực rỡ -->
+      <h2 class="font-display text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-rose-500 via-orange-500 to-amber-600 tracking-tight leading-none drop-shadow-xs">
+        SUIKA KAWAII
+      </h2>
+      <p class="font-display text-base sm:text-lg font-bold text-amber-800 mt-1 mb-3.5">
+        Thả Hoa Quả Hợp Nhất
+      </p>
+
+      <!-- Khung hướng dẫn nhanh gọn -->
+      <div class="bg-gradient-to-b from-amber-50/95 to-orange-50/90 rounded-2xl p-3 sm:p-3.5 mb-5 border-2 border-amber-200/80 text-xs sm:text-[13px] text-amber-900/95 space-y-1.5 shadow-inner text-left">
+        <div class="flex items-center gap-2">
+          <span class="text-base shrink-0">🍒</span>
+          <span>Chạm <b>2 quả giống nhau</b> để hợp nhất thành quả lớn hơn tới <b>Dưa Hấu</b>.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-base shrink-0">🎁</span>
+          <span>Mỗi <b>5.000 điểm</b> nhận 1 vật phẩm hỗ trợ ngẫu nhiên cực vui!</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-base shrink-0">👆</span>
+          <span>Chạm vào các quả xung quanh để chơi đùa cùng chúng nhé!</span>
+        </div>
+      </div>
+
+      <!-- Nút CHƠI NGAY 3D nhấn cực đã tay -->
+      <button id="btnStartGame" class="btn-play-tactile btn-shimmer w-full text-white font-display text-2xl sm:text-[26px] font-bold py-3.5 sm:py-4 px-6 rounded-2xl border-2 border-emerald-200 flex items-center justify-center gap-2.5 mb-4 tracking-wide">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/25 text-lg shadow-inner">▶</span>
+        <span>CHƠI NGAY</span>
+      </button>
+
+      <!-- Khung giới thiệu tác giả trang trọng -->
+      <div class="pt-3 border-t border-amber-200/90 flex flex-col items-center">
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-100/90 via-yellow-50 to-rose-100/90 px-4 py-1.5 rounded-full border border-amber-300/80 shadow-xs">
+          <span class="text-sm">🎨</span>
+          <span class="text-xs sm:text-sm font-extrabold text-amber-950 tracking-tight">
+            game được tạo bởi Nguyễn Duy Mạnh
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     /**
-     * ============================================================================
-     * 1. CẤU HÌNH 14 LOẠI HOA QUẢ ĐA DẠNG & TẠO HÌNH KAWAII SẮC NÉT
-     * ============================================================================
+     * =========================================================================
+     * 1. CẤU HÌNH 14 CẤP HOA QUẢ KAWAII & 6 VẬT PHẨM HỖ TRỢ
+     * =========================================================================
      */
     const FRUITS = [
-      { level: 0,  name: 'Việt quất',  radius: 13, score: 2,    color: '#4361EE', innerColor: '#7209B7', stemColor: '#4CC9F0', type: 'blueberry' },
-      { level: 1,  name: 'Anh đào',    radius: 17, score: 4,    color: '#FF2A5F', innerColor: '#FF758F', stemColor: '#4CAF50', type: 'cherry' },
-      { level: 2,  name: 'Dâu tây',    radius: 22, score: 8,    color: '#FF4D6D', innerColor: '#FF8FA3', stemColor: '#2EC4B6', type: 'strawberry' },
-      { level: 3,  name: 'Nho tím',    radius: 27, score: 16,   color: '#9B5DE5', innerColor: '#C77DFF', stemColor: '#6A994E', type: 'grape' },
-      { level: 4,  name: 'Quýt ngọt',  radius: 32, score: 32,   color: '#FF9F1C', innerColor: '#FFBF69', stemColor: '#52B788', type: 'mandarin' },
-      { level: 5,  name: 'Chanh vàng', radius: 38, score: 64,   color: '#FFD60A', innerColor: '#FFF3B0', stemColor: '#52B788', type: 'lemon' },
-      { level: 6,  name: 'Táo đỏ',     radius: 44, score: 128,  color: '#E63946', innerColor: '#FF758F', stemColor: '#588157', type: 'apple' },
-      { level: 7,  name: 'Lê vàng',    radius: 50, score: 256,  color: '#D9ED92', innerColor: '#F4F9E9', stemColor: '#7F5539', type: 'pear' },
-      { level: 8,  name: 'Đào hồng',   radius: 57, score: 512,  color: '#FFAFCC', innerColor: '#FFC8DD', stemColor: '#52B788', type: 'peach' },
-      { level: 9,  name: 'Thanh long', radius: 64, score: 1024, color: '#F72585', innerColor: '#FF85A1', stemColor: '#70E000', type: 'dragonfruit' },
-      { level: 10, name: 'Dứa thơm',   radius: 71, score: 2048, color: '#FFB703', innerColor: '#FFE8A3', stemColor: '#2D6A4F', type: 'pineapple' },
-      { level: 11, name: 'Dừa xiêm',   radius: 79, score: 3000, color: '#8D5B4C', innerColor: '#BC8A5F', stemColor: '#38B000', type: 'coconut' },
-      { level: 12, name: 'Dưa lưới',   radius: 87, score: 4000, color: '#A7C957', innerColor: '#DDE5B6', stemColor: '#6A994E', type: 'melon' },
-      { level: 13, name: 'Dưa hấu',    radius: 96, score: 5000, color: '#38B000', innerColor: '#FF4D6D', stemColor: '#004B23', type: 'watermelon' }
+      { level: 0,  name: 'Việt quất',  radius: 14, score: 2,   color: '#4F46E5', innerColor: '#818CF8', leafColor: '#34D399', type: 'blueberry' },
+      { level: 1,  name: 'Anh đào',    radius: 18, score: 4,   color: '#FF3B5C', innerColor: '#FF758F', leafColor: '#4ADE80', type: 'cherry' },
+      { level: 2,  name: 'Dâu tây',    radius: 23, score: 8,   color: '#FF4D6D', innerColor: '#FF8FA3', leafColor: '#22C55E', type: 'strawberry' },
+      { level: 3,  name: 'Nho tím',    radius: 28, score: 14,  color: '#9333EA', innerColor: '#C084FC', leafColor: '#4ADE80', type: 'grape' },
+      { level: 4,  name: 'Chanh vàng', radius: 33, score: 22,  color: '#FACC15', innerColor: '#FEF08A', leafColor: '#65A30D', type: 'lemon' },
+      { level: 5,  name: 'Quýt ngọt',  radius: 38, score: 32,  color: '#FF922B', innerColor: '#FFC078', leafColor: '#40C057', type: 'orange' },
+      { level: 6,  name: 'Táo đỏ',     radius: 44, score: 45,  color: '#FA5252', innerColor: '#FFA8A8', leafColor: '#51CF66', type: 'apple' },
+      { level: 7,  name: 'Lê vàng',    radius: 50, score: 62,  color: '#D8F5A2', innerColor: '#F4FCE3', leafColor: '#74B816', type: 'pear' },
+      { level: 8,  name: 'Đào tiên',   radius: 56, score: 85,  color: '#FF8787', innerColor: '#FFC9C9', leafColor: '#69DB7C', type: 'peach' },
+      { level: 9,  name: 'Thanh long', radius: 62, score: 115, color: '#EC4899', innerColor: '#FBCFE8', leafColor: '#84CC16', type: 'dragonfruit' },
+      { level: 10, name: 'Dứa thơm',   radius: 68, score: 150, color: '#FCC419', innerColor: '#FFE066', leafColor: '#2B8A3E', type: 'pineapple' },
+      { level: 11, name: 'Dừa xiêm',   radius: 75, score: 200, color: '#8D5B4C', innerColor: '#F8FAFC', leafColor: '#16A34A', type: 'coconut' },
+      { level: 12, name: 'Dưa lưới',   radius: 82, score: 270, color: '#8CE99A', innerColor: '#D3F9D8', leafColor: '#2F9E44', type: 'melon' },
+      { level: 13, name: 'Dưa hấu',    radius: 90, score: 400, color: '#2B8A3E', innerColor: '#FF4D6D', leafColor: '#1B4332', type: 'watermelon' }
     ];
 
-    /**
-     * ============================================================================
-     * 2. CẤU HÌNH 6 VẬT PHẨM HỖ TRỢ (MỖI MỐC 2000 ĐIỂM)
-     * ============================================================================
-     */
-    const ITEM_TYPES = [
-      {
+    const ITEM_TYPES = {
+      hammer: {
         id: 'hammer',
         name: 'Búa Thần',
         icon: '🔨',
         rarity: 'Phổ biến',
         isRare: false,
-        weight: 22,
-        prompt: '🔨 Chạm vào 1 quả bất kỳ trong hộp để đập vỡ!',
-        description: 'Chọn vật phẩm rồi chạm vào 1 quả bất kỳ trong hộp để đập vỡ ngay lập tức, giúp giải phóng không gian bị kẹt.'
+        weight: 23,
+        prompt: '🔨 Chạm trực tiếp vào 1 quả bất kỳ để đập vỡ!',
+        desc: 'Chọn vật phẩm rồi chạm vào 1 quả bất kỳ trong hộp để đập vỡ và giải phóng không gian ngay lập tức.'
       },
-      {
+      sword: {
         id: 'sword',
         name: 'Kiếm Ánh Sáng',
         icon: '⚔️',
         rarity: 'Phổ biến',
         isRare: false,
-        weight: 20,
-        prompt: '⚔️ Kéo 1 đường thẳng ngang qua tối đa 3 quả để chém!',
-        description: 'Kéo thả một đường thẳng cắt ngang hộp. Đường kiếm sẽ chém bay tối đa 3 quả nằm trên đường kẻ của bạn!'
+        weight: 21,
+        prompt: '⚔️ Kéo 1 đường thẳng cắt ngang các quả (tối đa 3 quả)!',
+        desc: 'Nhấn giữ và kéo một đường thẳng xuyên qua các quả trong hộp. Nhát chém sẽ tiêu diệt tối đa 3 quả nằm trên đường kiếm!'
       },
-      {
+      bomb: {
         id: 'bomb',
         name: 'Bom Mini',
         icon: '💣',
         rarity: 'Phổ biến',
         isRare: false,
-        weight: 20,
-        prompt: '💣 Chạm vào 1 quả để làm nổ 2 quả gần nhau!',
-        description: 'Chạm vào 1 quả trong hộp để kích nổ, làm biến mất quả đó cùng 1 quả nằm gần nhất xung quanh (tổng 2 quả).'
+        weight: 21,
+        prompt: '💣 Chạm vào 1 quả để kích nổ cùng 1 quả gần nhất!',
+        desc: 'Chạm vào 1 quả bất kỳ để đặt bom. Vụ nổ sẽ làm biến mất quả đó cùng 1 quả nằm gần nó nhất.'
       },
-      {
+      mouse: {
         id: 'mouse',
         name: 'Chuột Thần Tài',
         icon: '🐭',
         rarity: 'Hữu ích',
         isRare: false,
-        weight: 18,
-        prompt: '🐭 Chuột đang tìm cặp hoa quả để ghép...',
-        description: 'Sử dụng ngay lập tức: Chú chuột dễ thương sẽ chạy ra, cắp 1 quả ngẫu nhiên và mang đặt sát bên 1 quả cùng loại để hợp nhất!'
+        weight: 16,
+        prompt: '🐭 Đang gọi Chuột Thần Tài...',
+        desc: 'Sử dụng ngay lập tức: Chú chuột nhỏ sẽ chạy ra cắp 1 quả ngẫu nhiên đặt ngay sát cạnh một quả cùng loại để giúp bạn hợp nhất!'
       },
-      {
+      picker: {
         id: 'picker',
         name: 'Túi Chọn Quả',
         icon: '🧺',
         rarity: 'Hữu ích',
         isRare: false,
         weight: 14,
-        prompt: '🧺 Chọn 1 quả trong 3 quả ngẫu nhiên...',
-        description: 'Mở ra 3 loại hoa quả ngẫu nhiên để bạn tự tay chọn lấy 1 quả ưng ý thay thế cho quả đang chuẩn bị thả.'
+        prompt: '🧺 Chọn 1 quả bạn muốn thay thế!',
+        desc: 'Mở bảng gồm 3 loại quả ngẫu nhiên để bạn tự tay lựa chọn quả tiếp theo chuẩn bị thả xuống.'
       },
-      {
-        id: 'fusion_card',
+      merge_card: {
+        id: 'merge_card',
         name: 'Lá Bài Hợp Nhất',
         icon: '🃏',
-        rarity: 'SIÊU HIẾM ✨',
+        rarity: 'Siêu Hiếm ✨',
         isRare: true,
-        weight: 6,
-        prompt: '🃏 Đang kích hoạt phép thuật hợp nhất 2 quả lớn nhất!',
-        description: 'Vật phẩm Siêu Hiếm! Tự động tìm 2 quả lớn nhất trên sân và hợp nhất chúng thành quả cấp cao hơn ngay lập tức.'
+        weight: 5,
+        prompt: '🃏 Kích hoạt phép màu hợp nhất 2 quả lớn nhất!',
+        desc: 'Vật phẩm cực hiếm! Tự động tìm và hợp nhất ngay 2 quả có kích thước lớn nhất hiện có trên sân thành 1 quả cấp cao hơn.'
       }
-    ];
+    };
+
+    const ITEM_ORDER = ['hammer', 'sword', 'bomb', 'mouse', 'picker', 'merge_card'];
 
     const LOGIC_WIDTH = 420;
     const LOGIC_HEIGHT = 560;
-    const DANGER_LINE_Y = 92;
-    const SPAWN_Y = 46;
-    const WALL_THICKNESS = 48;
-    const MAX_DROP_LEVEL = 4; // Thả trong 5 loại đầu (Việt quất -> Quýt ngọt) với tỉ lệ cân bằng
+    const DANGER_LINE_Y = 98;
+    const WALL_THICKNESS = 40;
     const SCORE_MILESTONE_STEP = 5000;
 
-    // Hàm chọn cấp quả mới ở mức độ khó bình thường (ưu tiên quả nhỏ, thỉnh thoảng ra quả cấp 3-4)
-    function pickBalancedDropLevel() {
-      const dropWeights = [
-        { level: 0, weight: 30 }, // Việt quất
-        { level: 1, weight: 26 }, // Anh đào
-        { level: 2, weight: 20 }, // Dâu tây
-        { level: 3, weight: 14 }, // Nho tím
-        { level: 4, weight: 10 }  // Quýt ngọt
-      ];
-      const total = dropWeights.reduce((acc, item) => acc + item.weight, 0);
-      let r = Math.random() * total;
-      for (const item of dropWeights) {
-        if (r < item.weight) return item.level;
-        r -= item.weight;
-      }
-      return 0;
-    }
-
     /**
-     * ============================================================================
-     * 3. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API) - DỄ CHỊU & SINH ĐỘNG
-     * ============================================================================
+     * =========================================================================
+     * 2. BỘ TỔNG HỢP ÂM THANH WEB AUDIO API (ÊM TAI & CẢM GIÁC ĐÃ TAY)
+     * =========================================================================
      */
-    class SoundManager {
+    class SoundEngine {
       constructor() {
         this.ctx = null;
-        this.muted = false;
+        this.enabled = true;
+        this.pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
       }
 
       init() {
         if (!this.ctx) {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioContext();
+          if (AudioContext) this.ctx = new AudioContext();
         }
-        if (this.ctx.state === 'suspended') {
+        if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume();
         }
       }
 
-      toggleMute() {
-        this.muted = !this.muted;
-        return this.muted;
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      // Tiếng chạm nhẹ vào hoa quả ở màn hình mở đầu (giọt nước marimba êm dịu)
+      playFruitBoop(pitchIndex = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freq = this.pentatonic[pitchIndex % this.pentatonic.length] * 1.25;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * 0.85, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(freq, now + 0.18);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      // Âm thanh bấm nút CHƠI NGAY: Hợp âm nhấn cơ học ấm áp + chuông pha lê bay bổng
+      playStartButtonPress() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. Tiếng nhấn nút trầm ấm (Tactile thump)
+        const thumpOsc = this.ctx.createOscillator();
+        const thumpGain = this.ctx.createGain();
+        thumpOsc.type = 'triangle';
+        thumpOsc.frequency.setValueAtTime(190, now);
+        thumpOsc.frequency.exponentialRampToValueAtTime(75, now + 0.09);
+        thumpGain.gain.setValueAtTime(0.24, now);
+        thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        thumpOsc.connect(thumpGain);
+        thumpGain.connect(this.ctx.destination);
+        thumpOsc.start(now);
+        thumpOsc.stop(now + 0.12);
+
+        // 2. Giai điệu chào mừng 4 nốt ngũ cung lung linh
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6
+        notes.forEach((freq, i) => {
+          const t = now + 0.04 + i * 0.065;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i === 3 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.15, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.44);
+        });
       }
 
       playDrop() {
-        if (this.muted) return;
+        if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(580, now + 0.075);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.085);
+        osc.stop(now + 0.12);
       }
 
-      playSoftBounce(intensity = 0.5) {
-        if (this.muted) return;
-        this.init();
+      playBounce(intensity = 0.3) {
+        if (!this.enabled || !this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(160 + intensity * 55, now);
-        osc.frequency.exponentialRampToValueAtTime(90, now + 0.05);
-        gain.gain.setValueAtTime(Math.min(0.07, intensity * 0.05), now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(135 + Math.random() * 35, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.06);
+        gain.gain.setValueAtTime(Math.min(0.07, intensity * 0.08), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.055);
+        osc.stop(now + 0.07);
       }
 
       playMerge(level, combo = 1) {
-        if (this.muted) return;
+        if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
         const now = this.ctx.currentTime;
-        const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
-        const baseFreq = pentatonic[Math.min(level, pentatonic.length - 1)] * (1 + Math.min(combo - 1, 6) * 0.05);
+        const noteIndex = Math.min(this.pentatonic.length - 1, (level + combo - 1) % this.pentatonic.length);
+        const baseFreq = this.pentatonic[noteIndex];
 
         const osc1 = this.ctx.createOscillator();
         const gain1 = this.ctx.createGain();
         osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(baseFreq * 0.9, now);
-        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, now + 0.12);
-        gain1.gain.setValueAtTime(0.24, now);
-        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc1.frequency.setValueAtTime(baseFreq * 0.78, now);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.32, now + 0.07);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq, now + 0.22);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(0.18, now + 0.015);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
         osc1.connect(gain1);
         gain1.connect(this.ctx.destination);
         osc1.start(now);
-        osc1.stop(now + 0.25);
+        osc1.stop(now + 0.35);
 
         const osc2 = this.ctx.createOscillator();
         const gain2 = this.ctx.createGain();
         osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(baseFreq * 1.5, now + 0.025);
-        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2.0, now + 0.26);
-        gain2.gain.setValueAtTime(0.12, now + 0.025);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc2.frequency.setValueAtTime(baseFreq * 1.5, now + 0.02);
+        gain2.gain.setValueAtTime(0.001, now + 0.02);
+        gain2.gain.linearRampToValueAtTime(0.08, now + 0.04);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
         osc2.connect(gain2);
         gain2.connect(this.ctx.destination);
-        osc2.start(now + 0.025);
-        osc2.stop(now + 0.3);
+        osc2.start(now + 0.02);
+        osc2.stop(now + 0.39);
       }
 
-      // Âm thanh nhận quà mốc 2000 điểm
-      playRewardEarned() {
-        if (this.muted) return;
+      playRewardEarned(isRare = false) {
+        if (!this.enabled) return;
         this.init();
-        const notes = [523.25, 659.25, 783.99, 1046.50];
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = isRare ? [523.25, 659.25, 783.99, 1046.50, 1318.51] : [523.25, 659.25, 783.99];
         notes.forEach((freq, i) => {
-          const t = this.ctx.currentTime + i * 0.065;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.18, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.type = isRare ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          gain.gain.setValueAtTime(0.001, now + i * 0.07);
+          gain.gain.linearRampToValueAtTime(0.15, now + i * 0.07 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.36);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.28);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.38);
         });
       }
 
-      // Tiếng Búa Thần gõ trầm ấm
       playHammer() {
-        if (this.muted) return;
+        if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(65, now + 0.18);
-        gain.gain.setValueAtTime(0.35, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.18);
+        gain.gain.setValueAtTime(0.28, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.2);
+        osc.stop(now + 0.21);
       }
 
-      // Tiếng Kiếm Ánh Sáng vút thanh thoát
       playSword() {
-        if (this.muted) return;
+        if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(920, now);
-        osc.frequency.exponentialRampToValueAtTime(320, now + 0.22);
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.frequency.setValueAtTime(1400, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.16);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.24);
+        osc.stop(now + 0.19);
       }
 
-      // Tiếng Bom Mini bụp êm dịu
       playBomb() {
-        if (this.muted) return;
+        if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = 'sine';
+        osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.32);
-        gain.gain.setValueAtTime(0.38, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.35);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.35);
+        osc.stop(now + 0.39);
       }
 
-      // Tiếng Chuột Thần Tài chít dễ thương
-      playMouse() {
-        if (this.muted) return;
+      playMouseSqueak() {
+        if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
         const now = this.ctx.currentTime;
-        [0, 0.1].forEach((offset) => {
-          const t = now + offset;
+        [0, 0.11].forEach((offset) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(950, t);
-          osc.frequency.exponentialRampToValueAtTime(1450, t + 0.06);
-          gain.gain.setValueAtTime(0.14, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          osc.frequency.setValueAtTime(1250, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(1850, now + offset + 0.05);
+          osc.frequency.exponentialRampToValueAtTime(1400, now + offset + 0.09);
+          gain.gain.setValueAtTime(0.11, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.1);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.07);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.11);
         });
       }
 
-      // Tiếng Lá Bài Hợp Nhất phép thuật
-      playFusionCard() {
-        if (this.muted) return;
+      playMagicCard() {
+        if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
         const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.51];
-        notes.forEach((freq, i) => {
-          const t = this.ctx.currentTime + i * 0.05;
+        notes.forEach((f, idx) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.16, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.frequency.setValueAtTime(f, now + idx * 0.055);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+          gain.gain.linearRampToValueAtTime(0.14, now + idx * 0.055 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.45);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.35);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.46);
         });
       }
 
       playGameOver() {
-        if (this.muted) return;
+        if (!this.enabled) return;
         this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
         const notes = [392.00, 349.23, 329.63, 261.63];
         notes.forEach((freq, idx) => {
-          const now = this.ctx.currentTime + idx * 0.14;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.15 + 0.34);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.3);
+          osc.start(now + idx * 0.15);
+          osc.stop(now + idx * 0.15 + 0.35);
         });
       }
     }
 
-    const sound = new SoundManager();
+    const sound = new SoundEngine();
 
     /**
-     * ============================================================================
-     * 4. HÀM VẼ ĐỒ HỌA 14 LOẠI HOA QUẢ KAWAII TINH XẢO TRÊN CANVAS
-     * ============================================================================
+     * =========================================================================
+     * 3. HÀM VẼ ĐỒ HỌA 14 LOẠI HOA QUẢ KAWAII CHI TIẾT
+     * =========================================================================
      */
-    function drawFruitGraphic(ctx, x, y, radius, level, angle = 0, scaleX = 1, scaleY = 1, isIcon = false) {
+    function drawKawaiiFruit(ctx, level, x, y, radius, angle = 0, scaleX = 1, scaleY = 1, isBlinking = false) {
       const fruit = FRUITS[level];
-      if (!fruit) return;
-
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
@@ -697,233 +865,185 @@
 
       const r = radius;
 
-      // Hào quang nhẹ cho quả cấp cao (Dừa, Dưa lưới, Dưa hấu)
-      if (!isIcon && level >= 11) {
-        const glowGrad = ctx.createRadialGradient(0, 0, r * 0.85, 0, 0, r * 1.2);
-        glowGrad.addColorStop(0, level === 13 ? 'rgba(56, 176, 0, 0.28)' : 'rgba(167, 201, 87, 0.22)');
-        glowGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 1.2, 0, Math.PI * 2);
-        ctx.fillStyle = glowGrad;
-        ctx.fill();
-      }
+      // Bóng đổ nhẹ
+      ctx.beginPath();
+      ctx.arc(0, r * 0.08, r * 0.96, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(92, 64, 51, 0.13)';
+      ctx.fill();
 
-      // Đổ bóng mềm
-      if (!isIcon) {
-        ctx.beginPath();
-        ctx.arc(0, 3, r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(92, 64, 51, 0.14)';
-        ctx.fill();
-      }
-
-      // Vẽ hình dáng thân quả đặc trưng
+      // Thân quả theo từng loại
       ctx.beginPath();
       if (fruit.type === 'pear') {
-        ctx.moveTo(0, -r * 1.05);
-        ctx.bezierCurveTo(r * 0.65, -r * 0.95, r * 1.05, -r * 0.1, r * 0.98, r * 0.45);
-        ctx.bezierCurveTo(r * 0.9, r * 1.02, -r * 0.9, r * 1.02, -r * 0.98, r * 0.45);
-        ctx.bezierCurveTo(-r * 1.05, -r * 0.1, -r * 0.65, -r * 0.95, 0, -r * 1.05);
+        ctx.moveTo(0, -r);
+        ctx.bezierCurveTo(r * 0.55, -r, r * 0.65, -r * 0.3, r * 0.85, r * 0.1);
+        ctx.bezierCurveTo(r * 1.05, r * 0.6, r * 0.7, r, 0, r);
+        ctx.bezierCurveTo(-r * 0.7, r, -r * 1.05, r * 0.6, -r * 0.85, r * 0.1);
+        ctx.bezierCurveTo(-r * 0.65, -r * 0.3, -r * 0.55, -r, 0, -r);
       } else if (fruit.type === 'strawberry') {
         ctx.moveTo(0, r * 1.02);
-        ctx.bezierCurveTo(r * 1.05, r * 0.55, r * 1.05, -r * 0.75, 0, -r * 0.92);
-        ctx.bezierCurveTo(-r * 1.05, -r * 0.75, -r * 1.05, r * 0.55, 0, r * 1.02);
+        ctx.bezierCurveTo(r * 0.85, r * 0.6, r * 1.02, -r * 0.35, r * 0.6, -r * 0.75);
+        ctx.quadraticCurveTo(0, -r * 0.95, -r * 0.6, -r * 0.75);
+        ctx.bezierCurveTo(-r * 1.02, -r * 0.35, -r * 0.85, r * 0.6, 0, r * 1.02);
       } else if (fruit.type === 'lemon') {
-        ctx.ellipse(0, 0, r * 1.04, r * 0.92, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, r * 1.04, r * 0.88, 0, 0, Math.PI * 2);
       } else {
         ctx.arc(0, 0, r, 0, Math.PI * 2);
       }
 
-      // Tô màu gradient căng mọng
-      const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.1);
+      const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
       grad.addColorStop(0, fruit.innerColor);
       grad.addColorStop(0.65, fruit.color);
-      grad.addColorStop(1, shadeColor(fruit.color, -18));
+      grad.addColorStop(1, fruit.color);
       ctx.fillStyle = grad;
       ctx.fill();
 
-      ctx.lineWidth = Math.max(1.4, r * 0.055);
-      ctx.strokeStyle = shadeColor(fruit.color, -28);
+      ctx.lineWidth = Math.max(1.5, r * 0.045);
+      ctx.strokeStyle = 'rgba(70, 40, 20, 0.24)';
       ctx.stroke();
 
-      // Họa tiết bề mặt từng loại quả
-      ctx.save();
-      ctx.clip();
-
-      if (fruit.type === 'watermelon') {
-        ctx.strokeStyle = '#1B4332';
-        ctx.lineWidth = r * 0.11;
-        ctx.lineCap = 'round';
-        for (let i = -2; i <= 2; i++) {
+      // Chi tiết đặc trưng từng quả
+      if (fruit.type === 'blueberry') {
+        ctx.fillStyle = '#312E81';
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
           ctx.beginPath();
-          ctx.moveTo(i * r * 0.38, -r);
-          ctx.quadraticCurveTo(i * r * 0.52, 0, i * r * 0.38, r);
-          ctx.stroke();
+          ctx.arc(Math.cos(a) * r * 0.24, -r * 0.72 + Math.sin(a) * r * 0.14, r * 0.11, 0, Math.PI * 2);
+          ctx.fill();
         }
-      } else if (fruit.type === 'melon') {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-        ctx.lineWidth = r * 0.04;
-        for (let i = -r; i <= r; i += r * 0.35) {
-          ctx.beginPath();
-          ctx.moveTo(i, -r);
-          ctx.lineTo(i + r * 0.4, r);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(i + r * 0.4, -r);
-          ctx.lineTo(i, r);
-          ctx.stroke();
-        }
-      } else if (fruit.type === 'coconut') {
-        // Vân xơ dừa & 3 mắt dừa nhỏ phía trên
-        ctx.strokeStyle = 'rgba(61, 35, 20, 0.25)';
-        ctx.lineWidth = r * 0.035;
+      } else if (fruit.type === 'cherry') {
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.78, 0.2, 1.4);
+        ctx.moveTo(0, -r * 0.75);
+        ctx.quadraticCurveTo(r * 0.2, -r * 1.25, r * 0.45, -r * 1.2);
+        ctx.strokeStyle = '#65A30D';
+        ctx.lineWidth = Math.max(2, r * 0.1);
+        ctx.lineCap = 'round';
         ctx.stroke();
-        ctx.fillStyle = '#4A2C2A';
-        [[-0.18, -0.58], [0.18, -0.58], [0, -0.45]].forEach(([cx, cy]) => {
-          ctx.beginPath();
-          ctx.arc(cx * r, cy * r, r * 0.06, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else if (fruit.type === 'dragonfruit') {
-        // Tai xanh đặc trưng của thanh long
-        ctx.fillStyle = '#70E000';
-        [[-0.65, -0.35, -0.5], [0.65, -0.35, 0.5], [-0.7, 0.25, -0.3], [0.7, 0.25, 0.3]].forEach(([dx, dy, rot]) => {
-          ctx.save();
-          ctx.translate(dx * r, dy * r);
-          ctx.rotate(rot);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, r * 0.26, r * 0.1, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-      } else if (fruit.type === 'pineapple') {
-        ctx.strokeStyle = 'rgba(217, 119, 6, 0.35)';
-        ctx.lineWidth = r * 0.045;
-        for (let i = -r * 1.2; i <= r * 1.2; i += r * 0.4) {
-          ctx.beginPath();
-          ctx.moveTo(i, -r);
-          ctx.lineTo(i + r * 0.8, r);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(i + r * 0.8, -r);
-          ctx.lineTo(i, r);
-          ctx.stroke();
-        }
       } else if (fruit.type === 'strawberry') {
-        ctx.fillStyle = '#FFF3B0';
-        const seeds = [[-0.4, -0.2], [0.4, -0.2], [0, -0.45], [-0.35, 0.35], [0.35, 0.35], [0, 0.6]];
+        ctx.fillStyle = '#FFF3BF';
+        const seeds = [[-0.35, -0.1], [0.35, -0.1], [-0.25, 0.35], [0.25, 0.35], [0, 0.65]];
         seeds.forEach(([sx, sy]) => {
           ctx.beginPath();
-          ctx.ellipse(sx * r, sy * r, r * 0.04, r * 0.07, 0, 0, Math.PI * 2);
+          ctx.ellipse(sx * r, sy * r, r * 0.045, r * 0.075, 0, 0, Math.PI * 2);
           ctx.fill();
         });
-      } else if (fruit.type === 'grape') {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-        ctx.beginPath();
-        ctx.arc(-r * 0.32, -r * 0.25, r * 0.35, 0, Math.PI * 2);
-        ctx.arc(r * 0.32, -r * 0.2, r * 0.32, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (fruit.type === 'peach') {
-        ctx.strokeStyle = 'rgba(255, 117, 143, 0.45)';
-        ctx.lineWidth = r * 0.06;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 0.9);
-        ctx.quadraticCurveTo(r * 0.25, 0, 0, r * 0.85);
-        ctx.stroke();
-      }
-
-      // Điểm sáng bóng (Specular highlight)
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
-      ctx.beginPath();
-      ctx.ellipse(-r * 0.35, -r * 0.38, r * 0.22, r * 0.12, -Math.PI / 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-
-      // Cuống & Lá xanh trên đỉnh quả
-      drawFruitTopLeaf(ctx, r, fruit);
-
-      // Khuôn mặt biểu cảm Kawaii
-      drawKawaiiFace(ctx, r, level);
-
-      ctx.restore();
-    }
-
-    function drawFruitTopLeaf(ctx, r, fruit) {
-      ctx.save();
-      if (fruit.type === 'blueberry') {
-        // Vương miện nhỏ đặc trưng của quả việt quất
-        ctx.fillStyle = '#3A0CA3';
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.3, -r * 0.88);
-        ctx.lineTo(-r * 0.15, -r * 1.08);
-        ctx.lineTo(0, -r * 0.92);
-        ctx.lineTo(r * 0.15, -r * 1.08);
-        ctx.lineTo(r * 0.3, -r * 0.88);
-        ctx.closePath();
-        ctx.fill();
-      } else if (fruit.type === 'pineapple' || fruit.type === 'dragonfruit') {
-        ctx.fillStyle = fruit.stemColor;
-        [-0.35, 0, 0.35].forEach((offset, idx) => {
+        ctx.fillStyle = fruit.leafColor;
+        for (let i = -2; i <= 2; i++) {
           ctx.beginPath();
-          ctx.moveTo(offset * r * 0.5, -r * 0.85);
-          ctx.lineTo(offset * r * 1.1, -r * (idx === 1 ? 1.32 : 1.18));
-          ctx.lineTo((offset + 0.25) * r * 0.5, -r * 0.85);
-          ctx.closePath();
+          ctx.ellipse(i * r * 0.22, -r * 0.82, r * 0.13, r * 0.24, i * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (fruit.type === 'grape') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        [[-0.4, -0.35], [0.4, -0.3], [-0.45, 0.25], [0.42, 0.28], [0, -0.58]].forEach(([gx, gy]) => {
+          ctx.beginPath();
+          ctx.arc(gx * r, gy * r, r * 0.25, 0, Math.PI * 2);
           ctx.fill();
         });
-      } else if (fruit.type === 'strawberry') {
-        ctx.fillStyle = fruit.stemColor;
+      } else if (fruit.type === 'lemon') {
+        ctx.fillStyle = '#FACC15';
         ctx.beginPath();
-        ctx.moveTo(0, -r * 0.72);
-        ctx.lineTo(-r * 0.42, -r * 0.95);
-        ctx.lineTo(-r * 0.15, -r * 0.82);
-        ctx.lineTo(0, -r * 1.05);
-        ctx.lineTo(r * 0.15, -r * 0.82);
-        ctx.lineTo(r * 0.42, -r * 0.95);
-        ctx.closePath();
+        ctx.arc(-r * 1.02, 0, r * 0.14, 0, Math.PI * 2);
+        ctx.arc(r * 1.02, 0, r * 0.14, 0, Math.PI * 2);
         ctx.fill();
-      } else if (fruit.type !== 'coconut') {
-        ctx.strokeStyle = '#6F4E37';
-        ctx.lineWidth = Math.max(1.6, r * 0.08);
-        ctx.lineCap = 'round';
+      } else if (fruit.type === 'orange' || fruit.type === 'apple' || fruit.type === 'peach') {
+        ctx.fillStyle = fruit.leafColor;
         ctx.beginPath();
-        ctx.moveTo(0, -r * 0.92);
-        ctx.quadraticCurveTo(r * 0.08, -r * 1.12, r * 0.18, -r * 1.15);
-        ctx.stroke();
-
-        ctx.fillStyle = fruit.stemColor;
-        ctx.beginPath();
-        ctx.ellipse(r * 0.24, -r * 1.02, r * 0.22, r * 0.11, -Math.PI / 6, 0, Math.PI * 2);
+        ctx.ellipse(r * 0.22, -r * 0.92, r * 0.24, r * 0.11, -0.4, 0, Math.PI * 2);
         ctx.fill();
+      } else if (fruit.type === 'dragonfruit') {
+        ctx.fillStyle = '#84CC16';
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          ctx.save();
+          ctx.rotate(a);
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.92);
+          ctx.quadraticCurveTo(r * 0.16, -r * 1.16, r * 0.26, -r * 0.95);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1E293B';
+        [[-0.35, -0.3], [0.38, -0.25], [-0.4, 0.2], [0.35, 0.25], [0, -0.48], [-0.18, 0.45], [0.22, 0.42]].forEach(([dx, dy]) => {
+          ctx.beginPath();
+          ctx.arc(dx * r, dy * r, r * 0.035, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (fruit.type === 'pineapple') {
+        ctx.strokeStyle = 'rgba(217, 72, 15, 0.28)';
+        ctx.lineWidth = Math.max(1.5, r * 0.03);
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.7, i * r * 0.32);
+          ctx.lineTo(r * 0.7, i * r * 0.32 + r * 0.35);
+          ctx.moveTo(r * 0.7, i * r * 0.32);
+          ctx.lineTo(-r * 0.7, i * r * 0.32 + r * 0.35);
+          ctx.stroke();
+        }
+        ctx.fillStyle = fruit.leafColor;
+        [-0.35, 0, 0.35].forEach((lx) => {
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.85);
+          ctx.lineTo(lx * r * 1.4, -r * 1.32);
+          ctx.lineTo(lx * r * 0.5, -r * 0.88);
+          ctx.fill();
+        });
+      } else if (fruit.type === 'coconut') {
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#5C3A21';
+        [[-0.25, -0.58], [0.25, -0.58], [0, -0.68]].forEach(([cx, cy]) => {
+          ctx.beginPath();
+          ctx.arc(cx * r, cy * r, r * 0.055, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (fruit.type === 'melon') {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = Math.max(1.5, r * 0.025);
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * r * 0.35, -r * 0.85);
+          ctx.lineTo(i * r * 0.35, r * 0.85);
+          ctx.moveTo(-r * 0.85, i * r * 0.35);
+          ctx.lineTo(r * 0.85, i * r * 0.35);
+          ctx.stroke();
+        }
+      } else if (fruit.type === 'watermelon') {
+        ctx.fillStyle = '#1B4332';
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.ellipse(i * r * 0.34, 0, r * 0.075, r * 0.88, i * 0.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
-      ctx.restore();
-    }
 
-    function drawKawaiiFace(ctx, r, level) {
-      const eyeOffsetX = r * 0.28;
-      const eyeOffsetY = r * 0.06;
-      const eyeRadius = Math.max(1.5, r * 0.085);
-
-      ctx.fillStyle = 'rgba(255, 105, 135, 0.45)';
+      // Ánh bóng căng mọng
       ctx.beginPath();
-      ctx.ellipse(-eyeOffsetX * 1.25, eyeOffsetY + r * 0.14, r * 0.13, r * 0.075, 0, 0, Math.PI * 2);
-      ctx.ellipse(eyeOffsetX * 1.25, eyeOffsetY + r * 0.14, r * 0.13, r * 0.075, 0, 0, Math.PI * 2);
+      ctx.ellipse(-r * 0.35, -r * 0.38, r * 0.18, r * 0.09, -0.6, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
       ctx.fill();
+
+      // Khuôn mặt Kawaii
+      const eyeOffsetX = r * 0.26;
+      const eyeOffsetY = r * 0.05;
+      const eyeRadius = Math.max(1.8, r * 0.09);
 
       ctx.fillStyle = '#3D2314';
-      ctx.strokeStyle = '#3D2314';
-      ctx.lineWidth = Math.max(1.3, r * 0.055);
-      ctx.lineCap = 'round';
-
-      if (level % 4 === 2) {
+      if (isBlinking) {
+        // Nhắm mắt cười cong đáng yêu
+        ctx.strokeStyle = '#3D2314';
+        ctx.lineWidth = Math.max(1.5, r * 0.05);
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(-eyeOffsetX, eyeOffsetY + eyeRadius * 0.3, eyeRadius * 1.1, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.arc(-eyeOffsetX, eyeOffsetY, eyeRadius * 1.1, Math.PI, 0);
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(eyeOffsetX, eyeOffsetY + eyeRadius * 0.3, eyeRadius * 1.1, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.arc(eyeOffsetX, eyeOffsetY, eyeRadius * 1.1, Math.PI, 0);
         ctx.stroke();
       } else {
         ctx.beginPath();
@@ -931,360 +1051,375 @@
         ctx.arc(eyeOffsetX, eyeOffsetY, eyeRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(-eyeOffsetX - eyeRadius * 0.3, eyeOffsetY - eyeRadius * 0.3, eyeRadius * 0.38, 0, Math.PI * 2);
-        ctx.arc(eyeOffsetX - eyeRadius * 0.3, eyeOffsetY - eyeRadius * 0.3, eyeRadius * 0.38, 0, Math.PI * 2);
-        ctx.fill();
+        if (r >= 18) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(-eyeOffsetX - eyeRadius * 0.3, eyeOffsetY - eyeRadius * 0.3, eyeRadius * 0.36, 0, Math.PI * 2);
+          ctx.arc(eyeOffsetX - eyeRadius * 0.3, eyeOffsetY - eyeRadius * 0.3, eyeRadius * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
+
+      ctx.fillStyle = 'rgba(255, 107, 129, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(-eyeOffsetX * 1.35, eyeOffsetY + r * 0.14, r * 0.12, r * 0.065, 0, 0, Math.PI * 2);
+      ctx.ellipse(eyeOffsetX * 1.35, eyeOffsetY + r * 0.14, r * 0.12, r * 0.065, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.strokeStyle = '#3D2314';
-      ctx.lineWidth = Math.max(1.3, r * 0.05);
-      if (level === 13 || level === 9) {
-        ctx.fillStyle = '#FF5D8F';
-        ctx.beginPath();
-        ctx.arc(0, eyeOffsetY + r * 0.12, r * 0.14, 0, Math.PI);
+      ctx.lineWidth = Math.max(1.4, r * 0.048);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (level % 3 === 2 && r >= 26) {
+        ctx.arc(0, eyeOffsetY + r * 0.18, r * 0.12, 0, Math.PI, false);
+        ctx.fillStyle = '#FF6B81';
         ctx.fill();
         ctx.stroke();
-      } else if (level % 3 === 1) {
-        ctx.beginPath();
-        ctx.arc(0, eyeOffsetY + r * 0.16, r * 0.065, 0, Math.PI * 2);
-        ctx.stroke();
       } else {
-        ctx.beginPath();
-        ctx.arc(0, eyeOffsetY + r * 0.11, r * 0.11, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.arc(0, eyeOffsetY + r * 0.14, r * 0.11, 0.15 * Math.PI, 0.85 * Math.PI);
         ctx.stroke();
       }
-    }
 
-    function shadeColor(color, percent) {
-      let R = parseInt(color.substring(1, 3), 16);
-      let G = parseInt(color.substring(3, 5), 16);
-      let B = parseInt(color.substring(5, 7), 16);
-      R = Math.min(255, Math.max(0, parseInt(R * (100 + percent) / 100)));
-      G = Math.min(255, Math.max(0, parseInt(G * (100 + percent) / 100)));
-      B = Math.min(255, Math.max(0, parseInt(B * (100 + percent) / 100)));
-      return `#${R.toString(16).padStart(2, '0')}${G.toString(16).padStart(2, '0')}${B.toString(16).padStart(2, '0')}`;
+      ctx.restore();
     }
 
     /**
-     * ============================================================================
-     * 5. HỆ THỐNG HIỆU ỨNG HÌNH ẢNH (HỢP NHẤT, CHÉM KIẾM, BÚA, BOM, CHUỘT, LÁ BÀI)
-     * ============================================================================
+     * =========================================================================
+     * 4. CẢNH HOẠT HỌA HOA QUẢ TƯƠNG TÁC Ở MÀN HÌNH MỞ ĐẦU (START SCREEN)
+     * =========================================================================
      */
-    class VisualEffects {
-      constructor() {
-        this.particles = [];
-        this.shockwaves = [];
-        this.floatingTexts = [];
-        this.swordSlashes = [];
-        this.mouseAnim = null;
-        this.shakeTime = 0;
-        this.shakeMagnitude = 0;
+    class StartScreenScene {
+      constructor(canvasId, cardId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.card = document.getElementById(cardId);
+        this.isActive = true;
 
-        this.ambientBubbles = Array.from({ length: 14 }, () => ({
-          x: Math.random() * LOGIC_WIDTH,
-          y: Math.random() * LOGIC_HEIGHT,
-          r: 3 + Math.random() * 5,
-          vy: -0.2 - Math.random() * 0.3,
-          alpha: 0.15 + Math.random() * 0.22,
-          phase: Math.random() * Math.PI * 2
-        }));
+        this.ringFruits = [];     // Hoa quả xếp thành vòng viền quanh thẻ giới thiệu
+        this.floatingFruits = []; // Hoa quả trôi nổi lơ lửng xung quanh nền
+        this.sparkles = [];       // Hạt lấp lánh & cánh hoa
+        this.burstParticles = []; // Hạt bắn tung tóe khi bấm nút Chơi Ngay hoặc chạm quả
+
+        this.pointer = { x: -999, y: -999 };
+        this.rafId = null;
+
+        this.initEntities();
+        this.bindEvents();
+        this.resize();
       }
 
-      spawnMergeEffect(x, y, radius, color, points, combo = 1, isWatermelon = false) {
-        this.shockwaves.push({
-          x, y,
-          radius: radius * 0.35,
-          maxRadius: radius * (isWatermelon ? 2.4 : 1.85),
-          color: color,
-          alpha: 0.9,
-          lineWidth: isWatermelon ? 6 : 4
+      initEntities() {
+        // 16 quả xếp đều xung quanh khung thẻ mở đầu
+        const ringLevels = [13, 1, 5, 2, 10, 4, 8, 12, 3, 6, 9, 0, 7, 11, 2, 5];
+        this.ringFruits = ringLevels.map((lvl, idx) => ({
+          level: lvl,
+          baseIndex: idx,
+          total: ringLevels.length,
+          radius: idx % 4 === 0 ? 28 : idx % 2 === 0 ? 22 : 18,
+          phase: idx * 0.55,
+          squish: 0,
+          blinkTimer: 1.5 + Math.random() * 3.5,
+          isBlinking: false,
+          x: 0,
+          y: 0
+        }));
+
+        // 18 quả lơ lửng mềm mại ở hậu cảnh
+        this.floatingFruits = [];
+        for (let i = 0; i < 18; i++) {
+          const lvl = i % FRUITS.length;
+          this.floatingFruits.push({
+            level: lvl,
+            nx: Math.random(),
+            ny: Math.random(),
+            radius: 16 + (lvl % 5) * 5,
+            vx: (Math.random() - 0.5) * 0.22,
+            vy: -0.18 - Math.random() * 0.25,
+            angle: (Math.random() - 0.5) * 0.5,
+            rotSpeed: (Math.random() - 0.5) * 0.012,
+            phase: Math.random() * Math.PI * 2,
+            squish: 0,
+            blinkTimer: Math.random() * 4,
+            isBlinking: false,
+            x: 0,
+            y: 0
+          });
+        }
+
+        // Hạt bokeh lấp lánh
+        for (let i = 0; i < 32; i++) {
+          this.sparkles.push({
+            nx: Math.random(),
+            ny: Math.random(),
+            r: 2 + Math.random() * 4.5,
+            speed: 0.15 + Math.random() * 0.3,
+            phase: Math.random() * Math.PI * 2,
+            color: ['#FDE047', '#F9A8D4', '#FDBA74', '#6EE7B7', '#FFFFFF'][i % 5]
+          });
+        }
+      }
+
+      resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.w = window.innerWidth;
+        this.h = window.innerHeight;
+        this.canvas.width = this.w * dpr;
+        this.canvas.height = this.h * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => {
+          if (this.isActive) this.resize();
         });
 
-        const count = isWatermelon ? 42 : 18;
+        const handlePointerMove = (clientX, clientY) => {
+          if (!this.isActive) return;
+          this.pointer.x = clientX;
+          this.pointer.y = clientY;
+        };
+
+        const handlePointerTap = (clientX, clientY) => {
+          if (!this.isActive) return;
+          this.pointer.x = clientX;
+          this.pointer.y = clientY;
+
+          // Kiểm tra chạm vào hoa quả xung quanh để tạo hiệu ứng nhún nảy + âm thanh êm tai
+          const allFruits = [...this.ringFruits, ...this.floatingFruits];
+          for (const f of allFruits) {
+            const dist = Math.hypot(clientX - f.x, clientY - f.y);
+            if (dist <= f.radius + 14) {
+              f.squish = 1;
+              sound.playFruitBoop(f.level);
+              this.spawnBurst(f.x, f.y, FRUITS[f.level].color, 10);
+              break;
+            }
+          }
+        };
+
+        this.canvas.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+        this.canvas.addEventListener('mousedown', (e) => handlePointerTap(e.clientX, e.clientY));
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length > 0) {
+            handlePointerTap(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+      }
+
+      spawnBurst(x, y, baseColor = null, count = 16) {
+        const colors = baseColor
+          ? [baseColor, '#FDE047', '#FFFFFF', '#FF758F']
+          : ['#34D399', '#FBBF24', '#FB7185', '#60A5FA', '#A78BFA'];
+
         for (let i = 0; i < count; i++) {
           const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-          const speed = (isWatermelon ? 3.5 : 2.2) + Math.random() * 4.5;
-          this.particles.push({
-            x, y,
+          const speed = 2.2 + Math.random() * 5.2;
+          this.burstParticles.push({
+            x,
+            y,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed - 1.5,
-            size: (isWatermelon ? 5 : 3.5) + Math.random() * 4.5,
-            color: i % 3 === 0 ? '#FFFFFF' : color,
-            alpha: 1,
-            gravity: 0.15,
-            decay: 0.02 + Math.random() * 0.014,
-            isStar: i % 3 === 0
-          });
-        }
-
-        const label = isWatermelon
-          ? `🍉 DƯA HẤU +${points}!`
-          : (combo > 1 ? `+${points} (x${combo}!)` : `+${points}`);
-
-        this.floatingTexts.push({
-          x, y: y - radius * 0.4,
-          text: label,
-          color: isWatermelon ? '#D90429' : (combo > 1 ? '#E63946' : '#8B4513'),
-          scale: isWatermelon ? 1.35 : (combo > 1 ? 1.15 : 1.0),
-          alpha: 1,
-          vy: -1.6
-        });
-      }
-
-      // Hiệu ứng vệt kiếm ánh sáng
-      spawnSwordSlash(x1, y1, x2, y2) {
-        this.swordSlashes.push({ x1, y1, x2, y2, alpha: 1.0 });
-        this.triggerScreenShake(0.22, 5);
-      }
-
-      // Hiệu ứng sóng nổ Bom Mini êm mắt
-      spawnBombEffect(x, y) {
-        this.triggerScreenShake(0.28, 7);
-        ['#FF9F1C', '#FF4D6D', '#FFD166'].forEach((c, idx) => {
-          this.shockwaves.push({
-            x, y,
-            radius: 12 + idx * 8,
-            maxRadius: 110 + idx * 20,
-            color: c,
-            alpha: 0.92,
-            lineWidth: 6 - idx
-          });
-        });
-        for (let i = 0; i < 32; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 2 + Math.random() * 6;
-          this.particles.push({
-            x, y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 1.2,
-            size: 4 + Math.random() * 4,
-            color: i % 2 === 0 ? '#FF9F1C' : '#FFFFFF',
-            alpha: 1,
-            gravity: 0.14,
-            decay: 0.022,
-            isStar: true
+            r: 3.5 + Math.random() * 4.5,
+            color: colors[i % colors.length],
+            life: 1,
+            decay: 0.022 + Math.random() * 0.018
           });
         }
       }
 
-      // Hiệu ứng Chuột Thần Tài chạy mang quả
-      spawnMouseAnimation(fromX, fromY, toX, toY, fruitLevel, onComplete) {
-        this.mouseAnim = {
-          fromX, fromY, toX, toY,
-          fruitLevel,
-          progress: 0,
-          onComplete
-        };
-      }
+      render(timestamp) {
+        if (!this.isActive) return;
 
-      triggerScreenShake(duration, magnitude) {
-        this.shakeTime = duration;
-        this.shakeMagnitude = magnitude;
-      }
+        const t = timestamp * 0.001;
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.w, this.h);
 
-      getShakeOffset(dt) {
-        if (this.shakeTime <= 0) return { x: 0, y: 0 };
-        this.shakeTime = Math.max(0, this.shakeTime - dt);
-        const currentMag = this.shakeMagnitude * (this.shakeTime / 0.3);
-        return {
-          x: (Math.random() - 0.5) * 2 * currentMag,
-          y: (Math.random() - 0.5) * 2 * currentMag
-        };
-      }
-
-      drawAmbientBackground(ctx, now) {
-        for (const b of this.ambientBubbles) {
-          b.y += b.vy;
-          b.x += Math.sin(now * 0.0015 + b.phase) * 0.25;
-          if (b.y < -15) {
-            b.y = LOGIC_HEIGHT + 15;
-            b.x = Math.random() * LOGIC_WIDTH;
-          }
+        // 1. Vẽ các hạt bokeh lung linh nền
+        for (const sp of this.sparkles) {
+          sp.ny -= sp.speed * 0.0012;
+          if (sp.ny < -0.05) sp.ny = 1.05;
+          const sx = sp.nx * this.w + Math.sin(t * 1.5 + sp.phase) * 14;
+          const sy = sp.ny * this.h;
+          const alpha = 0.35 + Math.sin(t * 2.5 + sp.phase) * 0.25;
           ctx.save();
+          ctx.globalAlpha = Math.max(0.1, alpha);
+          ctx.fillStyle = sp.color;
           ctx.beginPath();
-          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 183, 178, ${b.alpha})`;
+          ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
-      }
 
-      updateAndDraw(ctx) {
-        // Vòng sóng xung kích
-        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
-          const sw = this.shockwaves[i];
-          sw.radius += (sw.maxRadius - sw.radius) * 0.16;
-          sw.alpha -= 0.04;
-          if (sw.alpha <= 0) {
-            this.shockwaves.splice(i, 1);
-            continue;
+        // 2. Vẽ hoa quả trôi nổi ở hậu cảnh
+        for (const ff of this.floatingFruits) {
+          ff.nx += ff.vx * 0.001;
+          ff.ny += ff.vy * 0.001;
+          ff.angle += ff.rotSpeed;
+
+          if (ff.ny < -0.08) { ff.ny = 1.08; ff.nx = Math.random(); }
+          if (ff.nx < -0.08) ff.nx = 1.08;
+          if (ff.nx > 1.08) ff.nx = -0.08;
+
+          let fx = ff.nx * this.w + Math.sin(t * 1.4 + ff.phase) * 12;
+          let fy = ff.ny * this.h;
+
+          // Né nhẹ khi di chuột qua
+          const dx = fx - this.pointer.x;
+          const dy = fy - this.pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 95 && dist > 0.1) {
+            const push = (1 - dist / 95) * 18;
+            fx += (dx / dist) * push;
+            fy += (dy / dist) * push;
           }
+
+          ff.x = fx;
+          ff.y = fy;
+
+          // Chớp mắt tự nhiên
+          ff.blinkTimer -= 0.016;
+          if (ff.blinkTimer <= 0) {
+            ff.isBlinking = !ff.isBlinking;
+            ff.blinkTimer = ff.isBlinking ? 0.15 : 2.2 + Math.random() * 3.5;
+          }
+
+          ff.squish = Math.max(0, ff.squish - 0.045);
+          const sq = Math.sin(ff.squish * Math.PI * 2) * 0.24 * ff.squish;
+
           ctx.save();
-          ctx.beginPath();
-          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-          ctx.strokeStyle = sw.color;
-          ctx.globalAlpha = sw.alpha;
-          ctx.lineWidth = sw.lineWidth * sw.alpha;
-          ctx.stroke();
+          ctx.globalAlpha = 0.88;
+          drawKawaiiFruit(ctx, ff.level, fx, fy, ff.radius, ff.angle, 1 + sq, 1 - sq, ff.isBlinking);
           ctx.restore();
         }
 
-        // Vệt kiếm ánh sáng
-        for (let i = this.swordSlashes.length - 1; i >= 0; i--) {
-          const s = this.swordSlashes[i];
-          s.alpha -= 0.055;
-          if (s.alpha <= 0) {
-            this.swordSlashes.splice(i, 1);
-            continue;
+        // 3. Vẽ vòng hoa quả viền xung quanh thẻ Card mở đầu
+        if (this.card) {
+          const rect = this.card.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          // Bán kính elip ôm sát viền ngoài của card
+          const rx = Math.min(this.w * 0.46, rect.width / 2 + (this.w < 480 ? 12 : 24));
+          const ry = Math.min(this.h * 0.47, rect.height / 2 + (this.h < 680 ? 12 : 22));
+
+          for (const rf of this.ringFruits) {
+            const baseAngle = (rf.baseIndex / rf.total) * Math.PI * 2 + t * 0.16;
+            const bob = Math.sin(t * 2.6 + rf.phase) * 4.5;
+            let x = cx + Math.cos(baseAngle) * (rx + bob);
+            let y = cy + Math.sin(baseAngle) * (ry + bob);
+
+            // Phản ứng gợn sóng khi chuột lại gần
+            const dx = x - this.pointer.x;
+            const dy = y - this.pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 80 && dist > 0.1) {
+              const repel = (1 - dist / 80) * 14;
+              x += (dx / dist) * repel;
+              y += (dy / dist) * repel;
+              if (rf.squish < 0.25) rf.squish = 0.35;
+            }
+
+            rf.x = x;
+            rf.y = y;
+
+            rf.blinkTimer -= 0.016;
+            if (rf.blinkTimer <= 0) {
+              rf.isBlinking = !rf.isBlinking;
+              rf.blinkTimer = rf.isBlinking ? 0.14 : 2.0 + Math.random() * 3.2;
+            }
+
+            rf.squish = Math.max(0, rf.squish - 0.045);
+            const pulse = Math.sin(t * 3 + rf.phase) * 0.04;
+            const sq = Math.sin(rf.squish * Math.PI * 2) * 0.28 * rf.squish;
+            const tilt = Math.sin(t * 2.2 + rf.phase) * 0.16;
+
+            drawKawaiiFruit(
+              ctx,
+              rf.level,
+              x,
+              y,
+              rf.radius,
+              tilt,
+              1 + pulse + sq,
+              1 - pulse - sq,
+              rf.isBlinking
+            );
           }
-          ctx.save();
-          ctx.globalAlpha = s.alpha;
-          ctx.lineCap = 'round';
-          // Viền sáng hồng/vàng
-          ctx.beginPath();
-          ctx.moveTo(s.x1, s.y1);
-          ctx.lineTo(s.x2, s.y2);
-          ctx.strokeStyle = '#38BDF8';
-          ctx.lineWidth = 14 * s.alpha;
-          ctx.stroke();
-          // Lõi trắng sắc nét
-          ctx.beginPath();
-          ctx.moveTo(s.x1, s.y1);
-          ctx.lineTo(s.x2, s.y2);
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 5 * s.alpha;
-          ctx.stroke();
-          ctx.restore();
         }
 
-        // Hoạt ảnh Chuột Thần Tài cắp quả
-        if (this.mouseAnim) {
-          const m = this.mouseAnim;
-          m.progress += 0.045;
-          const t = Math.min(1, m.progress);
-          const easeT = 1 - Math.pow(1 - t, 3);
-          const curX = m.fromX + (m.toX - m.fromX) * easeT;
-          const curY = m.fromY + (m.toY - m.fromY) * easeT - Math.sin(t * Math.PI) * 35;
-
-          // Vẽ quả chuột đang cắp
-          const r = FRUITS[m.fruitLevel].radius;
-          drawFruitGraphic(ctx, curX, curY, r, m.fruitLevel, Math.sin(t * 12) * 0.15, 0.92, 0.92);
-
-          // Vẽ biểu tượng chú chuột kawaii phía trên quả
-          ctx.save();
-          ctx.font = '26px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('🐭', curX, curY - r - 6);
-          ctx.restore();
-
-          if (t >= 1) {
-            const cb = m.onComplete;
-            this.mouseAnim = null;
-            if (cb) cb();
-          }
-        }
-
-        // Hạt nước trái cây & ngôi sao
-        for (let i = this.particles.length - 1; i >= 0; i--) {
-          const p = this.particles[i];
+        // 4. Vẽ các hạt bắn tung tóe
+        for (let i = this.burstParticles.length - 1; i >= 0; i--) {
+          const p = this.burstParticles[i];
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += p.gravity;
-          p.alpha -= p.decay;
-          p.size *= 0.975;
-
-          if (p.alpha <= 0) {
-            this.particles.splice(i, 1);
+          p.vy += 0.16;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            this.burstParticles.splice(i, 1);
             continue;
           }
-
           ctx.save();
-          ctx.globalAlpha = p.alpha;
+          ctx.globalAlpha = p.life;
           ctx.fillStyle = p.color;
           ctx.beginPath();
-          if (p.isStar) {
-            ctx.moveTo(p.x, p.y - p.size * 1.3);
-            ctx.lineTo(p.x + p.size * 0.9, p.y);
-            ctx.lineTo(p.x, p.y + p.size * 1.3);
-            ctx.lineTo(p.x - p.size * 0.9, p.y);
-            ctx.closePath();
-          } else {
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          }
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // Chữ điểm số & thông báo nhận quà bay lên
-        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
-          const ft = this.floatingTexts[i];
-          ft.y += ft.vy;
-          ft.vy *= 0.96;
-          ft.alpha -= 0.018;
-
-          if (ft.alpha <= 0) {
-            this.floatingTexts.splice(i, 1);
-            continue;
-          }
-
-          ctx.save();
-          ctx.globalAlpha = ft.alpha;
-          ctx.font = `700 ${Math.round(17 * ft.scale)}px 'Fredoka', sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.lineWidth = 4.5;
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.strokeText(ft.text, ft.x, ft.y);
-          ctx.fillStyle = ft.color;
-          ctx.fillText(ft.text, ft.x, ft.y);
-          ctx.restore();
-        }
+        this.rafId = requestAnimationFrame((ts) => this.render(ts));
       }
 
-      clear() {
-        this.particles = [];
-        this.shockwaves = [];
-        this.floatingTexts = [];
-        this.swordSlashes = [];
-        this.mouseAnim = null;
-        this.shakeTime = 0;
+      start() {
+        this.isActive = true;
+        this.resize();
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.rafId = requestAnimationFrame((ts) => this.render(ts));
+      }
+
+      stop() {
+        this.isActive = false;
+        if (this.rafId) cancelAnimationFrame(this.rafId);
       }
     }
 
     /**
-     * ============================================================================
-     * 6. LOGIC CHÍNH CỦA TRÒ CHƠI & HỆ THỐNG VẬT PHẨM HỖ TRỢ
-     * ============================================================================
+     * =========================================================================
+     * 5. LỚP QUẢN LÝ TRÒ CHƠI CHÍNH (SUIKA GAME ENGINE - ĐỘ KHÓ BÌNH THƯỜNG)
+     * =========================================================================
      */
-    const { Engine, World, Bodies, Body, Events, Composite } = Matter;
-
     class SuikaGame {
       constructor() {
         this.canvas = document.getElementById('gameCanvas');
         this.ctx = this.canvas.getContext('2d');
+        this.container = document.getElementById('gameContainer');
         this.nextCanvas = document.getElementById('nextFruitCanvas');
         this.nextCtx = this.nextCanvas.getContext('2d');
 
-        this.engine = Engine.create({
-          gravity: { x: 0, y: 1.25 },
-          positionIterations: 8,
-          velocityIterations: 6
-        });
+        // Khởi tạo Matter.js với vật lý cân bằng mức bình thường
+        const { Engine, World, Bodies, Events } = Matter;
+        this.Engine = Engine;
+        this.World = World;
+        this.Bodies = Bodies;
+        this.Events = Events;
 
-        this.vfx = new VisualEffects();
+        this.engine = Engine.create();
+        this.world = this.engine.world;
+        this.engine.gravity.y = 1.08;
+        this.engine.positionIterations = 8;
+        this.engine.velocityIterations = 6;
 
-        // Trạng thái điểm số & mốc quà 2000đ
+        // Trạng thái điểm & Mốc quà 5000đ
         this.score = 0;
-        this.highScore = parseInt(localStorage.getItem('suika_kawaii_14_highscore') || '0', 10);
+        this.highScore = parseInt(localStorage.getItem('suika_kawaii_highscore_v4') || '0', 10);
         this.nextRewardScore = SCORE_MILESTONE_STEP;
 
-        // Khay chứa vật phẩm (tối đa 6 loại vật phẩm, cộng dồn số lượng)
+        // Hệ thống túi vật phẩm hỗ trợ
         this.inventory = []; // [{ typeId: 'hammer', count: 1 }]
-        this.activeItemId = null; // Vật phẩm đang kích hoạt để thao tác trên canvas
+        this.activeItemId = null;
         this.swordDragStart = null;
         this.swordDragCurrent = null;
 
+        this.isStarted = false;
         this.isGameOver = false;
         this.aimX = LOGIC_WIDTH / 2;
         this.currentFruitLevel = 0;
@@ -1292,99 +1427,218 @@
         this.canDrop = true;
         this.dropCooldown = 380;
 
-        this.dangerTimer = 0;
-        this.maxDangerTime = 3.5;
-        this.lastFrameTime = performance.now();
-
         this.comboCount = 0;
         this.lastMergeTime = 0;
 
+        this.particles = [];
+        this.floatingTexts = [];
+        this.shockwaves = [];
+        this.slashEffects = [];
+        this.mouseHelperAnim = null;
+        this.bgBubbles = [];
+        this.shakeTime = 0;
+        this.shakeIntensity = 0;
+
+        this.dangerDuration = 0;
+        this.maxDangerTime = 3.5;
+
+        this.initBgBubbles();
         this.setupWalls();
         this.setupCollisions();
         this.setupInputs();
-        this.setupItemUIEvents();
-        this.renderEvolutionChart();
+        this.renderEvolutionGuides();
+        this.renderInventoryUI();
         this.resizeCanvas();
-        window.addEventListener('resize', () => this.resizeCanvas());
-
         this.resetGame();
+      }
+
+      initBgBubbles() {
+        for (let i = 0; i < 12; i++) {
+          this.bgBubbles.push({
+            x: Math.random() * LOGIC_WIDTH,
+            y: Math.random() * LOGIC_HEIGHT,
+            r: 8 + Math.random() * 18,
+            speedY: 0.14 + Math.random() * 0.25,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 2 === 0 ? 'rgba(255, 182, 193, 0.14)' : 'rgba(253, 224, 71, 0.14)'
+          });
+        }
       }
 
       setupWalls() {
         const wallOptions = {
           isStatic: true,
-          friction: 0.42,
-          restitution: 0.22,
+          friction: 0.38,
+          restitution: 0.18,
           label: 'wall'
         };
-        const floor = Bodies.rectangle(LOGIC_WIDTH / 2, LOGIC_HEIGHT + WALL_THICKNESS / 2 - 4, LOGIC_WIDTH + WALL_THICKNESS * 2, WALL_THICKNESS, wallOptions);
-        const leftWall = Bodies.rectangle(-WALL_THICKNESS / 2 + 2, LOGIC_HEIGHT / 2, WALL_THICKNESS, LOGIC_HEIGHT * 2, wallOptions);
-        const rightWall = Bodies.rectangle(LOGIC_WIDTH + WALL_THICKNESS / 2 - 2, LOGIC_HEIGHT / 2, WALL_THICKNESS, LOGIC_HEIGHT * 2, wallOptions);
-        World.add(this.engine.world, [floor, leftWall, rightWall]);
+
+        const ground = this.Bodies.rectangle(
+          LOGIC_WIDTH / 2,
+          LOGIC_HEIGHT + WALL_THICKNESS / 2 - 4,
+          LOGIC_WIDTH + WALL_THICKNESS * 2,
+          WALL_THICKNESS,
+          wallOptions
+        );
+        const leftWall = this.Bodies.rectangle(
+          -WALL_THICKNESS / 2,
+          LOGIC_HEIGHT / 2,
+          WALL_THICKNESS,
+          LOGIC_HEIGHT * 2,
+          wallOptions
+        );
+        const rightWall = this.Bodies.rectangle(
+          LOGIC_WIDTH + WALL_THICKNESS / 2,
+          LOGIC_HEIGHT / 2,
+          WALL_THICKNESS,
+          LOGIC_HEIGHT * 2,
+          wallOptions
+        );
+
+        this.World.add(this.world, [ground, leftWall, rightWall]);
       }
 
+      pickBalancedDropLevel() {
+        const r = Math.random();
+        if (r < 0.26) return 0; // Việt quất
+        if (r < 0.50) return 1; // Anh đào
+        if (r < 0.72) return 2; // Dâu tây
+        if (r < 0.88) return 3; // Nho tím
+        return 4;               // Chanh vàng
+      }
+
+      resetGame() {
+        const allBodies = Matter.Composite.allBodies(this.world);
+        allBodies.forEach(body => {
+          if (!body.isStatic) this.World.remove(this.world, body);
+        });
+
+        this.score = 0;
+        this.nextRewardScore = SCORE_MILESTONE_STEP;
+        this.inventory = [];
+        this.activeItemId = null;
+        this.swordDragStart = null;
+        this.swordDragCurrent = null;
+        this.mouseHelperAnim = null;
+
+        this.isGameOver = false;
+        this.canDrop = true;
+        this.comboCount = 0;
+        this.particles = [];
+        this.floatingTexts = [];
+        this.shockwaves = [];
+        this.slashEffects = [];
+        this.dangerDuration = 0;
+        this.shakeTime = 0;
+
+        this.currentFruitLevel = this.pickBalancedDropLevel();
+        this.nextFruitLevel = this.pickBalancedDropLevel();
+        this.aimX = LOGIC_WIDTH / 2;
+
+        document.getElementById('gameOverOverlay').classList.add('hidden');
+        document.getElementById('fruitPickerOverlay').classList.add('hidden');
+        document.getElementById('dangerPill').classList.add('hidden');
+        document.getElementById('activeItemBanner').classList.add('hidden');
+
+        this.updateScoreUI();
+        this.updateNextFruitUI();
+        this.renderInventoryUI();
+        this.resizeCanvas();
+      }
+
+      resizeCanvas() {
+        const headerH = document.getElementById('appHeader')?.offsetHeight || 42;
+        const isDesktop = window.innerWidth >= 1024;
+        const statsH = isDesktop ? 0 : (document.getElementById('topStatsSection')?.offsetHeight || 54);
+        const bannerH = document.getElementById('statusBanner')?.offsetHeight || 24;
+        const dockH = document.getElementById('inventoryDock')?.offsetHeight || 72;
+
+        const verticalPadding = isDesktop ? 36 : 44;
+        const availableH = Math.max(250, window.innerHeight - headerH - statsH - bannerH - dockH - verticalPadding);
+
+        const aspectRatio = LOGIC_WIDTH / LOGIC_HEIGHT; // 0.75
+        let targetH = Math.min(560, availableH);
+        let targetW = Math.round(targetH * aspectRatio);
+
+        const maxAllowedW = Math.min(420, window.innerWidth - 24);
+        if (targetW > maxAllowedW) {
+          targetW = maxAllowedW;
+          targetH = Math.round(targetW / aspectRatio);
+        }
+
+        this.container.style.width = `${targetW}px`;
+        this.container.style.height = `${targetH}px`;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = LOGIC_WIDTH * dpr;
+        this.canvas.height = LOGIC_HEIGHT * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /**
+       * =====================================================================
+       * 6. LOGIC VẬT LÝ & HỢP NHẤT MỨC BÌNH THƯỜNG
+       * =====================================================================
+       */
       setupCollisions() {
-        const processPairs = (pairs) => {
+        const handlePair = (pair) => {
           if (this.isGameOver) return;
-          for (let i = 0; i < pairs.length; i++) {
-            const { bodyA, bodyB } = pairs[i];
-            if (bodyA.label === 'fruit' && bodyB.label === 'fruit') {
-              if (bodyA.isMerging || bodyB.isMerging) continue;
-              if (bodyA.fruitLevel === bodyB.fruitLevel) {
-                bodyA.isMerging = true;
-                bodyB.isMerging = true;
-                this.handleFruitMerge(bodyA, bodyB);
-              }
-            } else if (bodyA.label === 'fruit' || bodyB.label === 'fruit') {
-              const fruitBody = bodyA.label === 'fruit' ? bodyA : bodyB;
-              if (fruitBody.speed > 2.2) {
-                fruitBody.squash = 0.15;
-                sound.playSoftBounce(fruitBody.speed / 10);
-              }
+          const { bodyA, bodyB } = pair;
+
+          if (bodyA.label === 'fruit' && bodyB.label === 'fruit') {
+            if (bodyA.fruitLevel === bodyB.fruitLevel && !bodyA.isMerging && !bodyB.isMerging) {
+              this.mergeFruits(bodyA, bodyB);
+            }
+          } else {
+            const speed = Math.max(bodyA.speed || 0, bodyB.speed || 0);
+            if (speed > 2.4 && Math.random() < 0.35) {
+              sound.playBounce(speed / 12);
             }
           }
         };
-        Events.on(this.engine, 'collisionStart', (e) => processPairs(e.pairs));
-        Events.on(this.engine, 'collisionActive', (e) => processPairs(e.pairs));
+
+        this.Events.on(this.engine, 'collisionStart', (event) => {
+          for (const pair of event.pairs) handlePair(pair);
+        });
+
+        this.Events.on(this.engine, 'collisionActive', (event) => {
+          for (const pair of event.pairs) handlePair(pair);
+        });
       }
 
       checkProximityMerges() {
         if (this.isGameOver) return;
-        const bodies = Composite.allBodies(this.engine.world).filter((b) => b.label === 'fruit' && !b.isMerging);
+        const bodies = Matter.Composite.allBodies(this.world).filter(
+          b => b.label === 'fruit' && !b.isMerging
+        );
 
         for (let i = 0; i < bodies.length; i++) {
-          const bodyA = bodies[i];
-          if (bodyA.isMerging) continue;
-
+          const a = bodies[i];
+          if (a.isMerging) continue;
           for (let j = i + 1; j < bodies.length; j++) {
-            const bodyB = bodies[j];
-            if (bodyB.isMerging || bodyA.fruitLevel !== bodyB.fruitLevel) continue;
+            const b = bodies[j];
+            if (b.isMerging || a.fruitLevel !== b.fruitLevel) continue;
 
-            const dx = bodyA.position.x - bodyB.position.x;
-            const dy = bodyA.position.y - bodyB.position.y;
-            const distSq = dx * dx + dy * dy;
+            const dx = b.position.x - a.position.x;
+            const dy = b.position.y - a.position.y;
+            const dist = Math.hypot(dx, dy);
+            const sumRadius = a.circleRadius + b.circleRadius;
 
-            const rSum = FRUITS[bodyA.fruitLevel].radius + FRUITS[bodyB.fruitLevel].radius;
-            // Ngưỡng hợp nhất 1.035x giúp chạm vừa phải để hợp nhất, giữ độ thử thách bình thường
-            const balancedThreshold = rSum * 1.035;
-
-            if (distSq <= balancedThreshold * balancedThreshold) {
-              bodyA.isMerging = true;
-              bodyB.isMerging = true;
-              this.handleFruitMerge(bodyA, bodyB);
+            if (dist <= sumRadius * 1.035) {
+              this.mergeFruits(a, b);
               break;
             }
           }
         }
       }
 
-      // Hợp nhất 2 quả (Đã loại bỏ Mega Blast khi ghép 2 quả Dưa Hấu)
-      handleFruitMerge(bodyA, bodyB) {
+      mergeFruits(bodyA, bodyB) {
+        bodyA.isMerging = true;
+        bodyB.isMerging = true;
+
         const level = bodyA.fruitLevel;
         const midX = (bodyA.position.x + bodyB.position.x) / 2;
         const midY = (bodyA.position.y + bodyB.position.y) / 2;
-
-        World.remove(this.engine.world, [bodyA, bodyB]);
 
         const now = performance.now();
         if (now - this.lastMergeTime < 1400) {
@@ -1394,230 +1648,158 @@
         }
         this.lastMergeTime = now;
 
-        // Nếu ghép 2 quả Dưa Hấu (cấp cao nhất - 13): Thưởng +1500 điểm & pháo hoa chúc mừng, KHÔNG nổ bàn
-        if (level === FRUITS.length - 1) {
-          const bonus = 1500;
-          this.addScore(bonus);
-          this.vfx.spawnMergeEffect(midX, midY, 95, '#38B000', bonus, this.comboCount, true);
-          sound.playMerge(level, this.comboCount);
-          return;
-        }
+        this.World.remove(this.world, bodyA);
+        this.World.remove(this.world, bodyB);
 
         const nextLevel = level + 1;
-        const nextFruitData = FRUITS[nextLevel];
-        const clampedX = Math.max(nextFruitData.radius + 4, Math.min(LOGIC_WIDTH - nextFruitData.radius - 4, midX));
+        const basePoints = FRUITS[level].score * 2;
+        const comboBonus = this.comboCount > 1 ? Math.floor(basePoints * 0.25 * (this.comboCount - 1)) : 0;
 
-        const newFruit = this.createFruitBody(clampedX, midY, nextLevel, false);
-        newFruit.popScale = 0.25;
-        newFruit.squash = 0.22;
-        World.add(this.engine.world, newFruit);
+        if (nextLevel < FRUITS.length) {
+          const newFruit = this.createFruitBody(midX, midY, nextLevel, false);
+          newFruit.spawnScale = 0.4;
+          this.World.add(this.world, newFruit);
 
-        const comboBonus = this.comboCount > 1 ? Math.round(nextFruitData.score * 0.25 * (this.comboCount - 1)) : 0;
-        const earnedPoints = nextFruitData.score + comboBonus;
-        this.addScore(earnedPoints);
-
-        this.vfx.spawnMergeEffect(
-          clampedX,
-          midY,
-          nextFruitData.radius,
-          nextFruitData.color,
-          earnedPoints,
-          this.comboCount,
-          nextLevel === FRUITS.length - 1
-        );
-        sound.playMerge(nextLevel, this.comboCount);
+          const totalEarned = basePoints + comboBonus;
+          this.addScore(totalEarned);
+          sound.playMerge(nextLevel, this.comboCount);
+          this.spawnMergeEffects(midX, midY, FRUITS[nextLevel].color, FRUITS[nextLevel].radius, totalEarned, this.comboCount);
+          this.applyGentleRipple(midX, midY, FRUITS[nextLevel].radius * 2.2);
+        } else {
+          const bonus = 1500 + comboBonus;
+          this.addScore(bonus);
+          sound.playMerge(FRUITS.length - 1, this.comboCount + 2);
+          this.spawnMergeEffects(midX, midY, '#FF4D6D', 92, bonus, this.comboCount);
+          this.addFloatingText(midX, midY - 26, 'DƯA HẤU HOÀN HẢO! +1500', '#E11D48', 17);
+          this.triggerShake(6, 0.25);
+        }
       }
 
-      createFruitBody(x, y, level, isFreshlyDropped = true) {
+      applyGentleRipple(cx, cy, maxRange) {
+        const bodies = Matter.Composite.allBodies(this.world);
+        bodies.forEach(body => {
+          if (body.isStatic || body.label !== 'fruit') return;
+          const dx = body.position.x - cx;
+          const dy = body.position.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < maxRange) {
+            const strength = (1 - dist / maxRange) * 0.009 * body.mass;
+            Matter.Body.applyForce(body, body.position, {
+              x: (dx / dist) * strength,
+              y: (dy / dist) * strength - 0.002 * body.mass
+            });
+          }
+        });
+      }
+
+      createFruitBody(x, y, level, isJustDropped = true) {
         const fruit = FRUITS[level];
-        const body = Bodies.circle(x, y, fruit.radius, {
+        const body = this.Bodies.circle(x, y, fruit.radius, {
           restitution: 0.22,
-          friction: 0.38,
-          frictionAir: 0.006,
-          density: 0.0015 + level * 0.00025,
+          friction: 0.24,
+          frictionAir: 0.008,
+          density: 0.0014 + level * 0.00022,
+          slop: 0.02,
           label: 'fruit'
         });
         body.fruitLevel = level;
         body.isMerging = false;
-        body.popScale = 1;
-        body.squash = 0;
-        body.spawnTime = performance.now();
-        body.isFresh = isFreshlyDropped;
+        body.dropGraceTime = isJustDropped ? 1.4 : 0.4;
+        body.spawnScale = 1;
         return body;
       }
 
       /**
-       * ==========================================================================
-       * HỆ THỐNG THƯỞNG VẬT PHẨM MỖI MỐC 5000 ĐIỂM & XỬ LÝ 6 VẬT PHẨM HỖ TRỢ
-       * ==========================================================================
+       * =====================================================================
+       * 7. HỆ THỐNG THƯỞNG MỐC 5000 ĐIỂM & 6 VẬT PHẨM HỖ TRỢ
+       * =====================================================================
        */
       addScore(points) {
         this.score += points;
-        document.getElementById('scoreDisplay').textContent = this.score.toLocaleString('vi-VN');
-
         if (this.score > this.highScore) {
           this.highScore = this.score;
-          localStorage.setItem('suika_kawaii_14_highscore', this.highScore.toString());
-          document.getElementById('highScoreDisplay').textContent = this.highScore.toLocaleString('vi-VN');
+          localStorage.setItem('suika_kawaii_highscore_v4', this.highScore.toString());
         }
 
-        // Kiểm tra vượt mốc 2000, 4000, 6000, 8000...
         while (this.score >= this.nextRewardScore) {
           this.grantRandomItem();
           this.nextRewardScore += SCORE_MILESTONE_STEP;
         }
 
-        // Cập nhật thanh tiến độ tới mốc 2000 tiếp theo
-        const prevMilestone = this.nextRewardScore - SCORE_MILESTONE_STEP;
-        const progressPct = Math.min(100, Math.max(0, ((this.score - prevMilestone) / SCORE_MILESTONE_STEP) * 100));
-        document.getElementById('milestoneBar').style.width = `${progressPct}%`;
-        document.getElementById('nextMilestoneText').textContent = `${this.nextRewardScore.toLocaleString('vi-VN')}đ`;
+        this.updateScoreUI();
       }
 
-      // Quay ngẫu nhiên 1 trong 6 vật phẩm theo trọng số tỉ lệ (Lá Bài Hợp Nhất hiếm ~6%)
       grantRandomItem() {
-        const totalWeight = ITEM_TYPES.reduce((sum, item) => sum + item.weight, 0);
-        let rand = Math.random() * totalWeight;
-        let chosenItem = ITEM_TYPES[0];
+        const totalWeight = ITEM_ORDER.reduce((sum, id) => sum + ITEM_TYPES[id].weight, 0);
+        let roll = Math.random() * totalWeight;
+        let chosenId = 'hammer';
 
-        for (const item of ITEM_TYPES) {
-          if (rand < item.weight) {
-            chosenItem = item;
+        for (const id of ITEM_ORDER) {
+          roll -= ITEM_TYPES[id].weight;
+          if (roll <= 0) {
+            chosenId = id;
             break;
           }
-          rand -= item.weight;
         }
 
-        // Thêm vào khay chứa vật phẩm (cộng dồn nếu đã có loại đó)
-        const existing = this.inventory.find((slot) => slot.typeId === chosenItem.id);
-        if (existing) {
-          existing.count++;
+        const itemInfo = ITEM_TYPES[chosenId];
+        const existingSlot = this.inventory.find(slot => slot.typeId === chosenId);
+        if (existingSlot) {
+          existingSlot.count++;
         } else {
-          this.inventory.push({ typeId: chosenItem.id, count: 1 });
+          this.inventory.push({ typeId: chosenId, count: 1 });
         }
 
-        this.renderInventory();
-        sound.playRewardEarned();
+        sound.playRewardEarned(itemInfo.isRare);
+        this.renderInventoryUI();
 
-        // Hiển thị thông báo bay lên ở giữa hộp
-        this.vfx.floatingTexts.push({
-          x: LOGIC_WIDTH / 2,
-          y: LOGIC_HEIGHT * 0.35,
-          text: `🎁 Nhận ${chosenItem.icon} ${chosenItem.name}!`,
-          color: chosenItem.isRare ? '#D90429' : '#059669',
-          scale: chosenItem.isRare ? 1.3 : 1.15,
-          alpha: 1,
-          vy: -1.1
-        });
+        const bannerColor = itemInfo.isRare ? '#D97706' : '#059669';
+        const bannerText = itemInfo.isRare
+          ? `✨ SIÊU HIẾM! Nhận ${itemInfo.icon} ${itemInfo.name}`
+          : `🎁 Nhận ${itemInfo.icon} ${itemInfo.name}!`;
+        this.addFloatingText(LOGIC_WIDTH / 2, 150, bannerText, bannerColor, 17);
       }
 
-      // Render 6 ô chứa vật phẩm trong khay đồ
-      renderInventory() {
-        const grid = document.getElementById('inventoryGrid');
-        grid.innerHTML = '';
-
-        for (let i = 0; i < 6; i++) {
-          const slotData = this.inventory[i];
-          const slotEl = document.createElement('div');
-
-          if (slotData) {
-            const itemDef = ITEM_TYPES.find((t) => t.id === slotData.typeId);
-            const isActive = this.activeItemId === itemDef.id;
-
-            slotEl.className = `relative h-11 sm:h-12 rounded-xl border-2 flex flex-col items-center justify-center cursor-pointer transition-all select-none ${
-              itemDef.isRare ? 'rare-item-glow border-amber-400' : 'bg-amber-50 hover:bg-amber-100 border-amber-300'
-            } ${isActive ? 'item-slot-active' : ''}`;
-
-            slotEl.innerHTML = `
-              <span class="text-lg sm:text-xl leading-none pointer-events-none">${itemDef.icon}</span>
-              <span class="text-[8px] sm:text-[9px] font-extrabold text-amber-900 mt-0.5 truncate max-w-[92%] leading-none pointer-events-none">${itemDef.name.split(' ')[0]}</span>
-              <span class="absolute -top-1.5 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-rose-500 text-white text-[9px] sm:text-[10px] font-extrabold flex items-center justify-center shadow border border-white pointer-events-none">
-                ${slotData.count}
-              </span>
-            `;
-
-            this.attachSlotInteractions(slotEl, itemDef);
-          } else {
-            slotEl.className = 'h-11 sm:h-12 rounded-xl border-2 border-dashed border-amber-200/80 bg-amber-50/40 flex items-center justify-center text-amber-300 text-xs font-bold';
-            slotEl.innerHTML = '<span>•</span>';
-          }
-
-          grid.appendChild(slotEl);
-        }
-      }
-
-      // Gắn sự kiện chạm ngắn và nhấn giữ (Long-Press) cho từng ô vật phẩm
-      attachSlotInteractions(el, itemDef) {
-        let pressTimer = null;
-        let isLongPress = false;
-
-        const startPress = (e) => {
-          if (e.type === 'mousedown' && e.button !== 0) return;
-          isLongPress = false;
-          pressTimer = setTimeout(() => {
-            isLongPress = true;
-            this.showItemTooltip(itemDef);
-          }, 400);
-        };
-
-        const endPress = (e) => {
-          clearTimeout(pressTimer);
-          if (isLongPress) {
-            e.preventDefault();
-            return;
-          }
-          // Nếu là chạm ngắn -> Kích hoạt vật phẩm
-          if (e.type === 'mouseup' || e.type === 'touchend') {
-            e.preventDefault();
-            this.activateInventoryItem(itemDef.id);
-          }
-        };
-
-        const cancelPress = () => {
-          clearTimeout(pressTimer);
-        };
-
-        el.addEventListener('mousedown', startPress);
-        el.addEventListener('mouseup', endPress);
-        el.addEventListener('mouseleave', cancelPress);
-
-        el.addEventListener('touchstart', startPress, { passive: true });
-        el.addEventListener('touchend', endPress);
-        el.addEventListener('touchcancel', cancelPress);
-      }
-
-      // Hiển thị bảng hướng dẫn chi tiết khi nhấn giữ vào vật phẩm
-      showItemTooltip(itemDef) {
-        const modal = document.getElementById('itemTooltipModal');
-        document.getElementById('tooltipIcon').textContent = itemDef.icon;
-        document.getElementById('tooltipTitle').textContent = itemDef.name;
-        document.getElementById('tooltipDesc').textContent = itemDef.description;
-
-        const badge = document.getElementById('tooltipRarityBadge');
-        badge.textContent = itemDef.rarity;
-        if (itemDef.isRare) {
-          badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-gradient-to-r from-amber-400 to-pink-500 text-white';
-        } else {
-          badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-amber-200 text-amber-900';
-        }
-
-        modal.classList.remove('hidden');
-      }
-
-      // Tiêu hao 1 vật phẩm sau khi sử dụng thành công
       consumeItem(typeId) {
-        const idx = this.inventory.findIndex((s) => s.typeId === typeId);
-        if (idx !== -1) {
-          this.inventory[idx].count--;
-          if (this.inventory[idx].count <= 0) {
-            this.inventory.splice(idx, 1);
-          }
+        const idx = this.inventory.findIndex(slot => slot.typeId === typeId);
+        if (idx === -1) return;
+        this.inventory[idx].count--;
+        if (this.inventory[idx].count <= 0) {
+          this.inventory.splice(idx, 1);
         }
-        this.activeItemId = null;
-        this.swordDragStart = null;
-        this.swordDragCurrent = null;
-        document.getElementById('activeItemBanner').classList.add('hidden');
-        this.renderInventory();
+        this.renderInventoryUI();
+      }
+
+      activateInventoryItem(typeId) {
+        if (!this.isStarted || this.isGameOver) return;
+        const slot = this.inventory.find(s => s.typeId === typeId);
+        if (!slot || slot.count <= 0) return;
+
+        if (this.activeItemId === typeId) {
+          this.cancelActiveItem();
+          return;
+        }
+
+        this.cancelActiveItem();
+
+        if (typeId === 'mouse') {
+          this.executeMouseHelper(typeId);
+          return;
+        }
+        if (typeId === 'merge_card') {
+          this.executeMergeCard(typeId);
+          return;
+        }
+        if (typeId === 'picker') {
+          this.openFruitPicker(typeId);
+          return;
+        }
+
+        this.activeItemId = typeId;
+        const itemInfo = ITEM_TYPES[typeId];
+        document.getElementById('activeItemPrompt').textContent = itemInfo.prompt;
+        document.getElementById('activeItemBanner').classList.remove('hidden');
+        this.renderInventoryUI();
       }
 
       cancelActiveItem() {
@@ -1626,295 +1808,241 @@
         this.swordDragCurrent = null;
         document.getElementById('activeItemBanner').classList.add('hidden');
         document.getElementById('fruitPickerOverlay').classList.add('hidden');
-        this.renderInventory();
+        this.renderInventoryUI();
       }
 
-      // Kích hoạt vật phẩm được chọn
-      activateInventoryItem(typeId) {
-        if (this.isGameOver) return;
-        sound.init();
-
-        // Bấm lại vào vật phẩm đang bật thì hủy kích hoạt
-        if (this.activeItemId === typeId) {
-          this.cancelActiveItem();
+      executeHammerAt(x, y) {
+        const target = this.findFruitAtPoint(x, y);
+        if (!target) {
+          this.addFloatingText(x, y, 'Hãy chạm trúng 1 quả!', '#E11D48', 13);
           return;
         }
 
-        const fruitsOnBoard = Composite.allBodies(this.engine.world).filter((b) => b.label === 'fruit' && !b.isMerging);
+        const fColor = FRUITS[target.fruitLevel].color;
+        const tx = target.position.x;
+        const ty = target.position.y;
 
-        // Kiểm tra điều kiện sân chơi cho các vật phẩm tác động lên quả trên sân
-        if (['hammer', 'sword', 'bomb', 'mouse', 'fusion_card'].includes(typeId) && fruitsOnBoard.length === 0) {
-          this.vfx.floatingTexts.push({
-            x: LOGIC_WIDTH / 2,
-            y: LOGIC_HEIGHT / 2,
-            text: 'Chưa có quả nào trong hộp!',
-            color: '#E11D48',
-            scale: 1.0,
-            alpha: 1,
-            vy: -1.2
-          });
-          return;
-        }
+        this.World.remove(this.world, target);
+        this.consumeItem('hammer');
+        this.cancelActiveItem();
 
-        // Nhóm vật phẩm kích hoạt tức thì: Chuột Thần Tài, Túi Chọn Quả, Lá Bài Hợp Nhất
-        if (typeId === 'mouse') {
-          this.executeHelperMouse(fruitsOnBoard);
-          return;
-        }
-        if (typeId === 'picker') {
-          this.openFruitPickerModal();
-          return;
-        }
-        if (typeId === 'fusion_card') {
-          this.executeFusionCard(fruitsOnBoard);
-          return;
-        }
-
-        // Nhóm vật phẩm cần thao tác trên Canvas: Búa Thần, Kiếm Ánh Sáng, Bom Mini
-        this.activeItemId = typeId;
-        this.swordDragStart = null;
-        this.swordDragCurrent = null;
-        const itemDef = ITEM_TYPES.find((t) => t.id === typeId);
-        document.getElementById('activeItemPrompt').textContent = itemDef.prompt;
-        document.getElementById('activeItemBanner').classList.remove('hidden');
-        this.renderInventory();
+        sound.playHammer();
+        this.triggerShake(5, 0.2);
+        this.spawnBurstParticles(tx, ty, fColor, 20);
+        this.shockwaves.push({ x: tx, y: ty, radius: 10, maxRadius: 75, color: '#F59E0B', alpha: 0.9 });
+        this.addFloatingText(tx, ty - 15, '🔨 ĐẬP VỠ!', '#D97706', 16);
       }
 
-      // 1. THỰC THI BÚA THẦN: Đập vỡ 1 quả tại điểm chạm
-      useHammerAt(x, y) {
-        const fruits = Composite.allBodies(this.engine.world).filter((b) => b.label === 'fruit' && !b.isMerging);
-        let target = null;
+      executeBombAt(x, y) {
+        const target = this.findFruitAtPoint(x, y);
+        if (!target) {
+          this.addFloatingText(x, y, 'Chạm vào 1 quả để đặt bom!', '#E11D48', 13);
+          return;
+        }
+
+        const tx = target.position.x;
+        const ty = target.position.y;
+        const allFruits = Matter.Composite.allBodies(this.world).filter(
+          b => b.label === 'fruit' && !b.isMerging && b.id !== target.id
+        );
+
+        let nearest = null;
         let minDist = Infinity;
-
-        for (const f of fruits) {
-          const r = FRUITS[f.fruitLevel].radius;
-          const dist = Math.hypot(f.position.x - x, f.position.y - y);
-          if (dist <= r + 14 && dist < minDist) {
-            minDist = dist;
-            target = f;
+        for (const other of allFruits) {
+          const d = Math.hypot(other.position.x - tx, other.position.y - ty);
+          if (d < minDist) {
+            minDist = d;
+            nearest = other;
           }
         }
 
-        if (!target) return;
+        this.spawnBurstParticles(tx, ty, FRUITS[target.fruitLevel].color, 18);
+        this.World.remove(this.world, target);
 
-        const fData = FRUITS[target.fruitLevel];
-        this.vfx.spawnMergeEffect(target.position.x, target.position.y, fData.radius, fData.color, fData.score, 1, false);
-        this.vfx.triggerScreenShake(0.2, 6);
-        sound.playHammer();
-        this.addScore(fData.score);
-        World.remove(this.engine.world, target);
-        this.consumeItem('hammer');
+        if (nearest) {
+          this.spawnBurstParticles(nearest.position.x, nearest.position.y, FRUITS[nearest.fruitLevel].color, 18);
+          this.World.remove(this.world, nearest);
+        }
+
+        this.consumeItem('bomb');
+        this.cancelActiveItem();
+
+        sound.playBomb();
+        this.triggerShake(7, 0.28);
+        this.shockwaves.push({ x: tx, y: ty, radius: 12, maxRadius: 115, color: '#EF4444', alpha: 0.95 });
+        this.addFloatingText(tx, ty - 20, nearest ? '💣 BÙM! XÓA 2 QUẢ!' : '💣 BÙM!', '#DC2626', 16);
       }
 
-      // 2. THỰC THI KIẾM ÁNH SÁNG: Chém tối đa 3 quả thẳng hàng theo đường kẻ
-      useSwordSlash(x1, y1, x2, y2) {
-        const lineLen = Math.hypot(x2 - x1, y2 - y1);
-        if (lineLen < 25) return; // Đường kéo quá ngắn
+      executeSwordSlash(p1, p2) {
+        const distLine = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        if (distLine < 25) {
+          this.addFloatingText(p2.x, p2.y, 'Kéo đường dài hơn để chém!', '#E11D48', 13);
+          return;
+        }
 
-        const fruits = Composite.allBodies(this.engine.world).filter((b) => b.label === 'fruit' && !b.isMerging);
+        const allFruits = Matter.Composite.allBodies(this.world).filter(
+          b => b.label === 'fruit' && !b.isMerging
+        );
+
         const hitFruits = [];
-
-        for (const f of fruits) {
-          const r = FRUITS[f.fruitLevel].radius;
-          const distToSegment = this.pointToSegmentDistance(f.position.x, f.position.y, x1, y1, x2, y2);
-          if (distToSegment <= r + 10) {
-            // Lưu khoảng cách chiếu dọc theo đường kiếm để chém theo thứ tự đường kẻ
-            const proj = ((f.position.x - x1) * (x2 - x1) + (f.position.y - y1) * (y2 - y1)) / (lineLen * lineLen);
+        for (const f of allFruits) {
+          const d = this.pointToSegmentDistance(f.position, p1, p2);
+          if (d <= f.circleRadius + 4) {
+            const proj = ((f.position.x - p1.x) * (p2.x - p1.x) + (f.position.y - p1.y) * (p2.y - p1.y)) / (distLine * distLine);
             hitFruits.push({ body: f, proj });
           }
         }
 
-        this.vfx.spawnSwordSlash(x1, y1, x2, y2);
-        sound.playSword();
-
-        if (hitFruits.length > 0) {
-          // Sắp xếp theo thứ tự đường chém và lấy tối đa 3 quả
-          hitFruits.sort((a, b) => a.proj - b.proj);
-          const sliced = hitFruits.slice(0, 3);
-          let totalPts = 0;
-
-          sliced.forEach(({ body }) => {
-            const fData = FRUITS[body.fruitLevel];
-            totalPts += fData.score;
-            this.vfx.spawnMergeEffect(body.position.x, body.position.y, fData.radius * 0.85, '#38BDF8', fData.score, 1, false);
-            World.remove(this.engine.world, body);
-          });
-
-          this.addScore(totalPts);
-          this.consumeItem('sword');
-        } else {
-          // Chém trượt không trúng quả nào thì vẫn giữ vật phẩm để người chơi kéo lại
-          this.vfx.floatingTexts.push({
-            x: (x1 + x2) / 2,
-            y: (y1 + y2) / 2,
-            text: 'Chưa trúng quả nào, kéo lại nhé!',
-            color: '#0284C7',
-            scale: 0.95,
-            alpha: 1,
-            vy: -1.2
-          });
-        }
-      }
-
-      pointToSegmentDistance(px, py, x1, y1, x2, y2) {
-        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
-        if (l2 === 0) return Math.hypot(px - x1, py - y1);
-        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
-        t = Math.max(0, Math.min(1, t));
-        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
-      }
-
-      // 3. THỰC THI BOM MINI: Làm nổ 2 quả (quả được chọn + 1 quả gần nhất)
-      useBombAt(x, y) {
-        const fruits = Composite.allBodies(this.engine.world).filter((b) => b.label === 'fruit' && !b.isMerging);
-        let primary = null;
-        let minDist = Infinity;
-
-        for (const f of fruits) {
-          const r = FRUITS[f.fruitLevel].radius;
-          const dist = Math.hypot(f.position.x - x, f.position.y - y);
-          if (dist <= r + 18 && dist < minDist) {
-            minDist = dist;
-            primary = f;
-          }
-        }
-
-        if (!primary) return;
-
-        // Tìm quả thứ 2 gần nhất với quả primary
-        let secondary = null;
-        let secondMinDist = Infinity;
-        for (const f of fruits) {
-          if (f === primary) continue;
-          const dist = Math.hypot(f.position.x - primary.position.x, f.position.y - primary.position.y);
-          if (dist < secondMinDist) {
-            secondMinDist = dist;
-            secondary = f;
-          }
-        }
-
-        const targets = secondary ? [primary, secondary] : [primary];
-        let bonus = 0;
-
-        this.vfx.spawnBombEffect(primary.position.x, primary.position.y);
-        sound.playBomb();
-
-        targets.forEach((b) => {
-          const fData = FRUITS[b.fruitLevel];
-          bonus += fData.score;
-          this.vfx.spawnMergeEffect(b.position.x, b.position.y, fData.radius * 0.9, '#FF9F1C', fData.score, 1, false);
-          World.remove(this.engine.world, b);
-        });
-
-        this.addScore(bonus);
-        this.consumeItem('bomb');
-      }
-
-      // 4. THỰC THI CHUỘT THẦN TÀI: Cắp 1 quả ngẫu nhiên đến cạnh 1 quả cùng loại
-      executeHelperMouse(fruits) {
-        if (fruits.length < 2) {
-          this.vfx.floatingTexts.push({
-            x: LOGIC_WIDTH / 2,
-            y: LOGIC_HEIGHT / 2,
-            text: 'Cần ít nhất 2 quả trên sân!',
-            color: '#E11D48',
-            scale: 1,
-            alpha: 1,
-            vy: -1.2
-          });
+        if (hitFruits.length === 0) {
+          this.addFloatingText((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, 'Chém trượt rồi, thử lại nhé!', '#E11D48', 13);
           return;
         }
 
-        // Tìm tất cả các cặp cùng loại hiện có trên sân (trừ Dưa hấu cuối)
-        const levelGroups = {};
-        fruits.forEach((f) => {
-          if (f.fruitLevel < FRUITS.length - 1) {
-            if (!levelGroups[f.fruitLevel]) levelGroups[f.fruitLevel] = [];
-            levelGroups[f.fruitLevel].push(f);
-          }
+        hitFruits.sort((a, b) => a.proj - b.proj);
+        const sliced = hitFruits.slice(0, 3);
+
+        sliced.forEach(({ body }) => {
+          this.spawnBurstParticles(body.position.x, body.position.y, FRUITS[body.fruitLevel].color, 16);
+          this.World.remove(this.world, body);
         });
 
-        const matchingLevels = Object.keys(levelGroups).filter((lvl) => levelGroups[lvl].length >= 2);
-        let sourceBody = null;
-        let destBody = null;
-
-        if (matchingLevels.length > 0) {
-          // Chọn ngẫu nhiên 1 cặp cùng loại
-          const chosenLvl = matchingLevels[Math.floor(Math.random() * matchingLevels.length)];
-          const pair = levelGroups[chosenLvl];
-          sourceBody = pair[0];
-          destBody = pair[1];
-        } else {
-          // Nếu chưa có cặp trùng nào: Chuột biến 1 quả ngẫu nhiên thành cùng loại với 1 quả khác và ghép luôn
-          sourceBody = fruits[0];
-          destBody = fruits[1];
-          sourceBody.fruitLevel = destBody.fruitLevel;
-        }
-
-        const level = destBody.fruitLevel;
-        const fromX = sourceBody.position.x;
-        const fromY = sourceBody.position.y;
-        const toX = destBody.position.x;
-        const toY = destBody.position.y;
-
-        // Tạm ẩn sourceBody để chuột cắp bay tới destBody
-        World.remove(this.engine.world, sourceBody);
-        this.consumeItem('mouse');
-        sound.playMouse();
-
-        this.vfx.spawnMouseAnimation(fromX, fromY, toX, toY, level, () => {
-          if (destBody && Composite.get(this.engine.world, destBody.id, 'body') && !destBody.isMerging) {
-            const carried = this.createFruitBody(toX, toY - 5, level, false);
-            World.add(this.engine.world, carried);
-            destBody.isMerging = true;
-            carried.isMerging = true;
-            this.handleFruitMerge(destBody, carried);
-          } else {
-            const fallback = this.createFruitBody(toX, toY, level, false);
-            World.add(this.engine.world, fallback);
-          }
+        this.slashEffects.push({
+          x1: p1.x,
+          y1: p1.y,
+          x2: p2.x,
+          y2: p2.y,
+          life: 1.0
         });
+
+        this.consumeItem('sword');
+        this.cancelActiveItem();
+
+        sound.playSword();
+        this.triggerShake(4, 0.18);
+        this.addFloatingText((p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 15, `⚔️ CHÉM ${sliced.length} QUẢ!`, '#0284C7', 16);
       }
 
-      // 5. THỰC THI TÚI CHỌN QUẢ: Mở bảng chọn 1 trong 3 quả ngẫu nhiên
-      openFruitPickerModal() {
+      executeMouseHelper(typeId) {
+        const fruits = Matter.Composite.allBodies(this.world).filter(
+          b => b.label === 'fruit' && !b.isMerging && b.fruitLevel < FRUITS.length - 1
+        );
+
+        const groups = {};
+        fruits.forEach(f => {
+          if (!groups[f.fruitLevel]) groups[f.fruitLevel] = [];
+          groups[f.fruitLevel].push(f);
+        });
+
+        const matchingLevels = Object.keys(groups).filter(lvl => groups[lvl].length >= 2);
+        if (matchingLevels.length === 0) {
+          this.addFloatingText(LOGIC_WIDTH / 2, 220, '🐭 Chưa có cặp quả nào giống nhau!', '#D97706', 14);
+          return;
+        }
+
+        const chosenLvl = matchingLevels[Math.floor(Math.random() * matchingLevels.length)];
+        const pairList = groups[chosenLvl];
+        const idxA = Math.floor(Math.random() * pairList.length);
+        let idxB = Math.floor(Math.random() * pairList.length);
+        while (idxB === idxA) idxB = Math.floor(Math.random() * pairList.length);
+
+        const fruitToMove = pairList[idxA];
+        const targetPartner = pairList[idxB];
+
+        const startX = fruitToMove.position.x;
+        const startY = fruitToMove.position.y;
+        const offsetDir = targetPartner.position.x > LOGIC_WIDTH / 2 ? -1 : 1;
+        const destX = Math.max(
+          fruitToMove.circleRadius + 6,
+          Math.min(LOGIC_WIDTH - fruitToMove.circleRadius - 6, targetPartner.position.x + offsetDir * (targetPartner.circleRadius + fruitToMove.circleRadius * 0.85))
+        );
+        const destY = Math.max(DANGER_LINE_Y + 20, targetPartner.position.y - 6);
+
+        this.consumeItem(typeId);
+        sound.playMouseSqueak();
+
+        this.mouseHelperAnim = {
+          progress: 0,
+          startX,
+          startY,
+          destX,
+          destY,
+          fruitBody: fruitToMove
+        };
+
+        this.addFloatingText(startX, startY - 24, '🐭 Chuột Thần Tài ra tay!', '#EA580C', 15);
+      }
+
+      executeMergeCard(typeId) {
+        const fruits = Matter.Composite.allBodies(this.world).filter(
+          b => b.label === 'fruit' && !b.isMerging
+        );
+
+        if (fruits.length < 2) {
+          this.addFloatingText(LOGIC_WIDTH / 2, 220, '🃏 Cần ít nhất 2 quả trên sân!', '#D97706', 14);
+          return;
+        }
+
+        fruits.sort((a, b) => b.fruitLevel - a.fruitLevel);
+        const first = fruits[0];
+        const second = fruits[1];
+
+        const newLevel = Math.min(FRUITS.length - 1, first.fruitLevel + 1);
+        const targetX = first.position.x;
+        const targetY = first.position.y;
+
+        this.spawnBurstParticles(first.position.x, first.position.y, '#F59E0B', 20);
+        this.spawnBurstParticles(second.position.x, second.position.y, '#EC4899', 20);
+
+        this.World.remove(this.world, first);
+        this.World.remove(this.world, second);
+
+        const upgradedFruit = this.createFruitBody(targetX, targetY, newLevel, false);
+        upgradedFruit.spawnScale = 0.35;
+        this.World.add(this.world, upgradedFruit);
+
+        const bonus = FRUITS[newLevel].score * 2;
+        this.addScore(bonus);
+        this.consumeItem(typeId);
+
+        sound.playMagicCard();
+        this.triggerShake(6, 0.25);
+        this.shockwaves.push({ x: targetX, y: targetY, radius: 15, maxRadius: 130, color: '#F59E0B', alpha: 1 });
+        this.addFloatingText(targetX, targetY - 28, `🃏 HỢP NHẤT THẦN KỲ! +${bonus}`, '#D97706', 17);
+      }
+
+      openFruitPicker(typeId) {
+        const pool = [0, 1, 2, 3, 4, 5, 6];
+        const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+
         const container = document.getElementById('pickerChoicesContainer');
         container.innerHTML = '';
 
-        // Chọn 3 loại quả ngẫu nhiên khác nhau (từ cấp 0 đến cấp 6)
-        const pool = [0, 1, 2, 3, 4, 5, 6];
-        const choices = [];
-        while (choices.length < 3 && pool.length > 0) {
-          const idx = Math.floor(Math.random() * pool.length);
-          choices.push(pool.splice(idx, 1)[0]);
-        }
-
-        choices.forEach((lvl) => {
-          const fData = FRUITS[lvl];
+        shuffled.forEach(lvl => {
+          const fruit = FRUITS[lvl];
           const btn = document.createElement('button');
-          btn.className = 'btn-kawaii bg-amber-50 hover:bg-emerald-50 border-2 border-amber-200 hover:border-emerald-400 rounded-2xl p-2.5 flex flex-col items-center justify-center';
+          btn.className = 'btn-kawaii bg-amber-50 hover:bg-emerald-50 border-2 border-amber-300 hover:border-emerald-400 rounded-2xl p-2 flex flex-col items-center gap-1';
 
-          const c = document.createElement('canvas');
-          c.width = 64;
-          c.height = 64;
-          c.className = 'w-12 h-12 mb-1';
-          const mCtx = c.getContext('2d');
-          drawFruitGraphic(mCtx, 32, 35, Math.min(24, fData.radius * 0.65), lvl, 0, 1, 1, true);
+          const miniCanvas = document.createElement('canvas');
+          miniCanvas.width = 64;
+          miniCanvas.height = 64;
+          miniCanvas.className = 'w-11 h-11';
+          drawKawaiiFruit(miniCanvas.getContext('2d'), lvl, 32, 32, 23);
 
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'text-[11px] font-extrabold text-amber-900 truncate w-full';
-          nameSpan.textContent = fData.name;
+          const label = document.createElement('span');
+          label.className = 'text-[11px] font-extrabold text-amber-900';
+          label.textContent = fruit.name;
 
-          btn.appendChild(c);
-          btn.appendChild(nameSpan);
+          btn.appendChild(miniCanvas);
+          btn.appendChild(label);
 
           btn.addEventListener('click', () => {
             this.currentFruitLevel = lvl;
             const r = FRUITS[lvl].radius;
             this.aimX = Math.max(r + 6, Math.min(LOGIC_WIDTH - r - 6, this.aimX));
-            document.getElementById('fruitPickerOverlay').classList.add('hidden');
-            sound.playDrop();
-            this.consumeItem('picker');
+            this.consumeItem(typeId);
+            this.cancelActiveItem();
+            sound.playRewardEarned(false);
+            this.addFloatingText(LOGIC_WIDTH / 2, 130, `🧺 Đã chọn ${fruit.name}!`, '#059669', 15);
           });
 
           container.appendChild(btn);
@@ -1923,87 +2051,149 @@
         document.getElementById('fruitPickerOverlay').classList.remove('hidden');
       }
 
-      // 6. THỰC THI LÁ BÀI HỢP NHẤT (HIẾM): Hợp nhất 2 quả lớn nhất trên sân
-      executeFusionCard(fruits) {
-        if (fruits.length < 2) {
-          this.vfx.floatingTexts.push({
-            x: LOGIC_WIDTH / 2,
-            y: LOGIC_HEIGHT / 2,
-            text: 'Cần ít nhất 2 quả để hợp nhất!',
-            color: '#E11D48',
-            scale: 1,
-            alpha: 1,
-            vy: -1.2
-          });
-          return;
+      findFruitAtPoint(x, y) {
+        const fruits = Matter.Composite.allBodies(this.world).filter(
+          b => b.label === 'fruit' && !b.isMerging
+        );
+        for (let i = fruits.length - 1; i >= 0; i--) {
+          const f = fruits[i];
+          const d = Math.hypot(x - f.position.x, y - f.position.y);
+          if (d <= f.circleRadius + 8) return f;
         }
+        return null;
+      }
 
-        // Sắp xếp các quả theo cấp độ giảm dần
-        const sorted = [...fruits].sort((a, b) => b.fruitLevel - a.fruitLevel);
-
-        // Ưu tiên tìm 2 quả lớn nhất cùng loại; nếu không có thì lấy 2 quả lớn nhất bất kỳ
-        let pairA = null;
-        let pairB = null;
-
-        for (let i = 0; i < sorted.length - 1; i++) {
-          if (sorted[i].fruitLevel === sorted[i + 1].fruitLevel) {
-            pairA = sorted[i];
-            pairB = sorted[i + 1];
-            break;
-          }
-        }
-
-        if (!pairA) {
-          pairA = sorted[0];
-          pairB = sorted[1];
-        }
-
-        const targetLevel = Math.max(pairA.fruitLevel, pairB.fruitLevel);
-        const midX = (pairA.position.x + pairB.position.x) / 2;
-        const midY = (pairA.position.y + pairB.position.y) / 2;
-
-        pairA.isMerging = true;
-        pairB.isMerging = true;
-        World.remove(this.engine.world, [pairA, pairB]);
-
-        sound.playFusionCard();
-        this.consumeItem('fusion_card');
-
-        const evolvedLevel = Math.min(FRUITS.length - 1, targetLevel + 1);
-        const evolvedData = FRUITS[evolvedLevel];
-        const clampedX = Math.max(evolvedData.radius + 4, Math.min(LOGIC_WIDTH - evolvedData.radius - 4, midX));
-
-        const newFruit = this.createFruitBody(clampedX, midY, evolvedLevel, false);
-        newFruit.popScale = 0.2;
-        newFruit.squash = 0.25;
-        World.add(this.engine.world, newFruit);
-
-        this.addScore(evolvedData.score);
-        this.vfx.spawnMergeEffect(clampedX, midY, evolvedData.radius, '#F59E0B', evolvedData.score, 1, true);
+      pointToSegmentDistance(p, v, w) {
+        const l2 = Math.pow(w.x - v.x, 2) + Math.pow(w.y - v.y, 2);
+        if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+        let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
       }
 
       /**
-       * ==========================================================================
-       * ĐIỀU KHIỂN CHUỘT & CẢM ỨNG (HỖ TRỢ CẢ THẢ QUẢ VÀ DÙNG VẬT PHẨM)
-       * ==========================================================================
+       * =====================================================================
+       * 8. GIAO DIỆN KHAY CHỨA VẬT PHẨM & NHẤN GIỮ (LONG PRESS) XEM HƯỚNG DẪN
+       * =====================================================================
+       */
+      renderInventoryUI() {
+        const grid = document.getElementById('inventoryGrid');
+        grid.innerHTML = '';
+
+        for (let i = 0; i < 6; i++) {
+          const slotData = this.inventory[i];
+          const slotBtn = document.createElement('button');
+
+          if (!slotData) {
+            slotBtn.className = 'h-12 sm:h-14 rounded-xl bg-amber-50/70 border-2 border-dashed border-amber-200 flex flex-col items-center justify-center text-amber-300 cursor-default';
+            slotBtn.innerHTML = '<span class="text-xs font-bold">+</span>';
+            grid.appendChild(slotBtn);
+            continue;
+          }
+
+          const itemInfo = ITEM_TYPES[slotData.typeId];
+          const isActive = this.activeItemId === slotData.typeId;
+
+          slotBtn.className = `relative h-12 sm:h-14 rounded-xl border-2 flex flex-col items-center justify-center transition-all select-none ${
+            itemInfo.isRare ? 'rare-item-glow' : 'bg-amber-50 hover:bg-amber-100 border-amber-300'
+          } ${isActive ? 'item-slot-active' : ''}`;
+
+          slotBtn.innerHTML = `
+            <span class="text-lg sm:text-xl leading-none">${itemInfo.icon}</span>
+            <span class="text-[8px] sm:text-[9px] font-extrabold text-amber-900 truncate w-full px-0.5 mt-0.5 leading-tight">${itemInfo.name.split(' ')[0]}</span>
+            <span class="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full ${
+              itemInfo.isRare ? 'bg-amber-500' : 'bg-rose-500'
+            } text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs border border-white">
+              ${slotData.count}
+            </span>
+          `;
+
+          let pressTimer = null;
+          let isLongPress = false;
+
+          const startPress = (e) => {
+            if (e.type === 'mousedown' && e.button !== 0) return;
+            isLongPress = false;
+            pressTimer = setTimeout(() => {
+              isLongPress = true;
+              this.showItemTooltip(slotData.typeId);
+            }, 380);
+          };
+
+          const cancelPress = () => {
+            if (pressTimer) {
+              clearTimeout(pressTimer);
+              pressTimer = null;
+            }
+          };
+
+          const endPress = (e) => {
+            cancelPress();
+            if (!isLongPress) {
+              e.preventDefault();
+              this.activateInventoryItem(slotData.typeId);
+            }
+          };
+
+          slotBtn.addEventListener('mousedown', startPress);
+          slotBtn.addEventListener('mouseup', endPress);
+          slotBtn.addEventListener('mouseleave', cancelPress);
+
+          slotBtn.addEventListener('touchstart', startPress, { passive: true });
+          slotBtn.addEventListener('touchend', endPress);
+          slotBtn.addEventListener('touchcancel', cancelPress);
+          slotBtn.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            this.showItemTooltip(slotData.typeId);
+          });
+
+          grid.appendChild(slotBtn);
+        }
+      }
+
+      showItemTooltip(typeId) {
+        const info = ITEM_TYPES[typeId];
+        if (!info) return;
+
+        document.getElementById('tooltipIcon').textContent = info.icon;
+        document.getElementById('tooltipTitle').textContent = info.name;
+        document.getElementById('tooltipDesc').textContent = info.desc;
+
+        const badge = document.getElementById('tooltipRarityBadge');
+        badge.textContent = info.rarity;
+        if (info.isRare) {
+          badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-amber-200 text-amber-900 border border-amber-400';
+        } else {
+          badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-emerald-100 text-emerald-800';
+        }
+
+        document.getElementById('itemTooltipModal').classList.remove('hidden');
+      }
+
+      /**
+       * =====================================================================
+       * 9. ĐIỀU KHIỂN THẢ QUẢ & TƯƠNG TÁC VẬT PHẨM TRÊN CANVAS
+       * =====================================================================
        */
       setupInputs() {
         const getLogicCoords = (clientX, clientY) => {
           const rect = this.canvas.getBoundingClientRect();
+          const scaleX = LOGIC_WIDTH / rect.width;
+          const scaleY = LOGIC_HEIGHT / rect.height;
           return {
-            x: ((clientX - rect.left) / rect.width) * LOGIC_WIDTH,
-            y: ((clientY - rect.top) / rect.height) * LOGIC_HEIGHT
+            x: Math.max(0, Math.min(LOGIC_WIDTH, (clientX - rect.left) * scaleX)),
+            y: Math.max(0, Math.min(LOGIC_HEIGHT, (clientY - rect.top) * scaleY))
           };
         };
 
-        const updateAimFromX = (logicX) => {
+        const updateAimFromX = (x) => {
+          if (this.isGameOver || this.activeItemId) return;
           const r = FRUITS[this.currentFruitLevel].radius;
-          this.aimX = Math.max(r + 6, Math.min(LOGIC_WIDTH - r - 6, logicX));
+          this.aimX = Math.max(r + 6, Math.min(LOGIC_WIDTH - r - 6, x));
         };
 
-        // Chuột
         this.canvas.addEventListener('mousemove', (e) => {
-          if (this.isGameOver) return;
+          if (!this.isStarted || this.isGameOver) return;
           const pos = getLogicCoords(e.clientX, e.clientY);
           if (this.activeItemId === 'sword' && this.swordDragStart) {
             this.swordDragCurrent = pos;
@@ -2013,16 +2203,16 @@
         });
 
         this.canvas.addEventListener('mousedown', (e) => {
-          if (e.button !== 0 || this.isGameOver) return;
+          if (!this.isStarted || e.button !== 0 || this.isGameOver) return;
           sound.init();
           const pos = getLogicCoords(e.clientX, e.clientY);
 
           if (this.activeItemId === 'hammer') {
-            this.useHammerAt(pos.x, pos.y);
+            this.executeHammerAt(pos.x, pos.y);
             return;
           }
           if (this.activeItemId === 'bomb') {
-            this.useBombAt(pos.x, pos.y);
+            this.executeBombAt(pos.x, pos.y);
             return;
           }
           if (this.activeItemId === 'sword') {
@@ -2035,32 +2225,27 @@
           this.dropCurrentFruit();
         });
 
-        this.canvas.addEventListener('mouseup', (e) => {
+        window.addEventListener('mouseup', () => {
+          if (!this.isStarted) return;
           if (this.activeItemId === 'sword' && this.swordDragStart && this.swordDragCurrent) {
-            this.useSwordSlash(
-              this.swordDragStart.x,
-              this.swordDragStart.y,
-              this.swordDragCurrent.x,
-              this.swordDragCurrent.y
-            );
+            this.executeSwordSlash(this.swordDragStart, this.swordDragCurrent);
             this.swordDragStart = null;
             this.swordDragCurrent = null;
           }
         });
 
-        // Cảm ứng
         this.canvas.addEventListener('touchstart', (e) => {
           e.preventDefault();
-          if (this.isGameOver || e.touches.length === 0) return;
+          if (!this.isStarted || this.isGameOver || e.touches.length === 0) return;
           sound.init();
           const pos = getLogicCoords(e.touches[0].clientX, e.touches[0].clientY);
 
           if (this.activeItemId === 'hammer') {
-            this.useHammerAt(pos.x, pos.y);
+            this.executeHammerAt(pos.x, pos.y);
             return;
           }
           if (this.activeItemId === 'bomb') {
-            this.useBombAt(pos.x, pos.y);
+            this.executeBombAt(pos.x, pos.y);
             return;
           }
           if (this.activeItemId === 'sword') {
@@ -2074,198 +2259,215 @@
 
         this.canvas.addEventListener('touchmove', (e) => {
           e.preventDefault();
-          if (this.isGameOver || e.touches.length === 0) return;
+          if (!this.isStarted || this.isGameOver || e.touches.length === 0) return;
           const pos = getLogicCoords(e.touches[0].clientX, e.touches[0].clientY);
 
           if (this.activeItemId === 'sword' && this.swordDragStart) {
             this.swordDragCurrent = pos;
-          } else if (!this.activeItemId) {
+          } else {
             updateAimFromX(pos.x);
           }
         }, { passive: false });
 
         this.canvas.addEventListener('touchend', (e) => {
           e.preventDefault();
+          if (!this.isStarted) return;
           if (this.activeItemId === 'sword') {
             if (this.swordDragStart && this.swordDragCurrent) {
-              this.useSwordSlash(
-                this.swordDragStart.x,
-                this.swordDragStart.y,
-                this.swordDragCurrent.x,
-                this.swordDragCurrent.y
-              );
+              this.executeSwordSlash(this.swordDragStart, this.swordDragCurrent);
             }
             this.swordDragStart = null;
             this.swordDragCurrent = null;
             return;
           }
-          if (!this.activeItemId) {
+          if (!this.isGameOver && !this.activeItemId) {
             this.dropCurrentFruit();
           }
         }, { passive: false });
-      }
 
-      setupItemUIEvents() {
-        document.getElementById('btnCancelItem').addEventListener('click', () => {
-          this.cancelActiveItem();
-        });
-        document.getElementById('btnCancelPicker').addEventListener('click', () => {
-          this.cancelActiveItem();
-        });
-        document.getElementById('btnCloseTooltip').addEventListener('click', () => {
-          document.getElementById('itemTooltipModal').classList.add('hidden');
-        });
-        document.getElementById('itemTooltipModal').addEventListener('click', (e) => {
-          if (e.target.id === 'itemTooltipModal') {
-            document.getElementById('itemTooltipModal').classList.add('hidden');
+        window.addEventListener('keydown', (e) => {
+          if (!this.isStarted || this.isGameOver) return;
+          if (e.key === 'Escape' && this.activeItemId) {
+            this.cancelActiveItem();
+            return;
+          }
+          if (this.activeItemId) return;
+          const step = 18;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            updateAimFromX(this.aimX - step);
+          } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            updateAimFromX(this.aimX + step);
+          } else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+            e.preventDefault();
+            this.dropCurrentFruit();
           }
         });
+
+        window.addEventListener('resize', () => this.resizeCanvas());
       }
 
       dropCurrentFruit() {
-        if (this.isGameOver || !this.canDrop || this.activeItemId) return;
+        if (!this.isStarted || this.isGameOver || !this.canDrop || this.activeItemId) return;
 
         this.canDrop = false;
         const r = FRUITS[this.currentFruitLevel].radius;
-        const dropX = Math.max(r + 6, Math.min(LOGIC_WIDTH - r - 6, this.aimX));
+        const safeX = Math.max(r + 6, Math.min(LOGIC_WIDTH - r - 6, this.aimX));
 
-        const fruitBody = this.createFruitBody(dropX, SPAWN_Y, this.currentFruitLevel, true);
-        fruitBody.squash = -0.15;
-        World.add(this.engine.world, fruitBody);
+        const fruitBody = this.createFruitBody(safeX, 50, this.currentFruitLevel, true);
+        this.World.add(this.world, fruitBody);
         sound.playDrop();
 
-        this.currentFruitLevel = this.nextFruitLevel;
-        this.nextFruitLevel = pickBalancedDropLevel();
-        this.updateNextFruitUI();
-
-        const nextR = FRUITS[this.currentFruitLevel].radius;
-        this.aimX = Math.max(nextR + 6, Math.min(LOGIC_WIDTH - nextR - 6, this.aimX));
-
         setTimeout(() => {
-          this.canDrop = true;
+          if (!this.isGameOver) {
+            this.currentFruitLevel = this.nextFruitLevel;
+            this.nextFruitLevel = this.pickBalancedDropLevel();
+            const nextR = FRUITS[this.currentFruitLevel].radius;
+            this.aimX = Math.max(nextR + 6, Math.min(LOGIC_WIDTH - nextR - 6, this.aimX));
+            this.updateNextFruitUI();
+            this.canDrop = true;
+          }
         }, this.dropCooldown);
       }
 
-      calculateDropPreviewY(dropX, radius) {
-        let lowestY = LOGIC_HEIGHT - 4 - radius;
-        const bodies = Composite.allBodies(this.engine.world);
-
-        for (const body of bodies) {
-          if (body.label !== 'fruit') continue;
-          const otherR = FRUITS[body.fruitLevel].radius;
-          const dx = Math.abs(dropX - body.position.x);
-          const combinedR = radius + otherR;
-
+      getLandingPreviewY(x, radius) {
+        let lowestY = LOGIC_HEIGHT - radius - 4;
+        const bodies = Matter.Composite.allBodies(this.world);
+        for (const b of bodies) {
+          if (b.isStatic || b.label !== 'fruit') continue;
+          const dx = Math.abs(b.position.x - x);
+          const combinedR = b.circleRadius + radius;
           if (dx < combinedR) {
             const dy = Math.sqrt(combinedR * combinedR - dx * dx);
-            const contactY = body.position.y - dy;
-            if (contactY < lowestY && contactY > SPAWN_Y) {
-              lowestY = contactY;
+            const candidateY = b.position.y - dy;
+            if (candidateY < lowestY && candidateY > 65) {
+              lowestY = candidateY;
             }
           }
         }
         return lowestY;
       }
 
+      /**
+       * =====================================================================
+       * 10. CẬP NHẬT UI & HIỆU ỨNG HẠT
+       * =====================================================================
+       */
+      updateScoreUI() {
+        document.getElementById('scoreDisplay').textContent = this.score.toLocaleString('vi-VN');
+        document.getElementById('highScoreDisplay').textContent = this.highScore.toLocaleString('vi-VN');
+
+        const prevMilestone = this.nextRewardScore - SCORE_MILESTONE_STEP;
+        const progress = Math.min(100, Math.max(0, ((this.score - prevMilestone) / SCORE_MILESTONE_STEP) * 100));
+        document.getElementById('milestoneBar').style.width = `${progress}%`;
+        document.getElementById('nextMilestoneText').textContent = `${this.nextRewardScore.toLocaleString('vi-VN')}đ`;
+      }
+
       updateNextFruitUI() {
         const fruit = FRUITS[this.nextFruitLevel];
         document.getElementById('nextFruitName').textContent = fruit.name;
-
-        const ctx = this.nextCtx;
-        ctx.clearRect(0, 0, 80, 80);
+        this.nextCtx.clearRect(0, 0, 80, 80);
         const displayRadius = Math.min(28, Math.max(15, fruit.radius * 0.72));
-        drawFruitGraphic(ctx, 40, 43, displayRadius, this.nextFruitLevel, 0, 1, 1, true);
+        drawKawaiiFruit(this.nextCtx, this.nextFruitLevel, 40, 42, displayRadius);
       }
 
-      renderEvolutionChart() {
-        const desktopContainer = document.getElementById('evolutionList');
-        const mobileContainer = document.getElementById('mobileEvolutionList');
-        if (desktopContainer) desktopContainer.innerHTML = '';
-        if (mobileContainer) mobileContainer.innerHTML = '';
+      renderEvolutionGuides() {
+        const buildItems = (targetEl) => {
+          if (!targetEl) return;
+          targetEl.innerHTML = '';
+          FRUITS.forEach((f, idx) => {
+            const item = document.createElement('div');
+            item.className = 'flex items-center gap-1.5 bg-amber-50/90 px-2 py-1 rounded-xl border border-amber-200/70';
 
-        const createFruitRow = (fruit, index) => {
-          const item = document.createElement('div');
-          item.className = 'flex items-center gap-1.5 bg-amber-50/70 rounded-xl p-1 border border-amber-200/60';
+            const miniCanvas = document.createElement('canvas');
+            miniCanvas.width = 36;
+            miniCanvas.height = 36;
+            miniCanvas.className = 'w-5 h-5 shrink-0';
+            drawKawaiiFruit(miniCanvas.getContext('2d'), idx, 18, 19, 13);
 
-          const miniCanvas = document.createElement('canvas');
-          miniCanvas.width = 36;
-          miniCanvas.height = 36;
-          miniCanvas.className = 'w-6 h-6 shrink-0';
-          const mCtx = miniCanvas.getContext('2d');
-          drawFruitGraphic(mCtx, 18, 20, 12.5, index, 0, 1, 1, true);
+            const info = document.createElement('div');
+            info.className = 'min-w-0 flex-1 flex items-center justify-between';
+            info.innerHTML = `
+              <span class="text-[11px] font-bold text-amber-900 truncate">${idx + 1}. ${f.name}</span>
+              <span class="text-[9px] font-extrabold text-amber-600 ml-1">+${f.score}</span>
+            `;
 
-          const label = document.createElement('div');
-          label.className = 'min-w-0 flex-1';
-          label.innerHTML = `
-            <div class="text-[10px] font-bold text-amber-900 truncate leading-tight">${index + 1}. ${fruit.name}</div>
-            <div class="text-[9px] font-semibold text-amber-600">+${fruit.score}đ</div>
-          `;
-
-          item.appendChild(miniCanvas);
-          item.appendChild(label);
-          return item;
+            item.appendChild(miniCanvas);
+            item.appendChild(info);
+            targetEl.appendChild(item);
+          });
         };
 
-        FRUITS.forEach((fruit, index) => {
-          if (desktopContainer) desktopContainer.appendChild(createFruitRow(fruit, index));
-          if (mobileContainer) mobileContainer.appendChild(createFruitRow(fruit, index));
+        buildItems(document.getElementById('evolutionList'));
+        buildItems(document.getElementById('mobileEvolutionList'));
+      }
+
+      triggerShake(intensity, duration) {
+        this.shakeIntensity = intensity;
+        this.shakeTime = duration;
+      }
+
+      spawnBurstParticles(x, y, color, count = 16) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 1.8 + Math.random() * 4.5;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            radius: 2.5 + Math.random() * 4,
+            color: i % 3 === 0 ? '#FFFFFF' : color,
+            alpha: 1,
+            decay: 0.025 + Math.random() * 0.02
+          });
+        }
+      }
+
+      spawnMergeEffects(x, y, color, radius, points, combo) {
+        this.shockwaves.push({
+          x,
+          y,
+          radius: radius * 0.35,
+          maxRadius: radius * 1.9,
+          color,
+          alpha: 0.85
+        });
+
+        this.spawnBurstParticles(x, y, color, 16);
+
+        const label = combo > 1 ? `+${points} (x${combo}!)` : `+${points}`;
+        this.addFloatingText(x, y - 10, label, combo > 1 ? '#E11D48' : '#D97706', combo > 1 ? 17 : 14);
+      }
+
+      addFloatingText(x, y, text, color, size = 15) {
+        this.floatingTexts.push({
+          x: Math.max(85, Math.min(LOGIC_WIDTH - 85, x)),
+          y,
+          text,
+          color,
+          size,
+          alpha: 1,
+          vy: -1.35
         });
       }
 
-      resizeCanvas() {
-        const container = document.getElementById('gameContainer');
-        const header = document.getElementById('appHeader');
-        const topStats = document.getElementById('topStatsSection');
-        const statusBanner = document.getElementById('statusBanner');
-        const inventoryDock = document.getElementById('inventoryDock');
-
-        const isDesktop = window.innerWidth >= 1024;
-        const viewportH = window.innerHeight;
-        const viewportW = window.innerWidth;
-
-        // Tính chiều cao khả dụng chính xác cho hộp game để toàn bộ giao diện nằm gọn trong 100dvh
-        const headerH = header ? header.offsetHeight : 44;
-        const statsH = (!isDesktop && topStats) ? topStats.offsetHeight : 0;
-        const bannerH = statusBanner ? statusBanner.offsetHeight : 26;
-        const dockH = inventoryDock ? inventoryDock.offsetHeight : 76;
-        const verticalMargins = isDesktop ? 36 : 42;
-
-        const availableHeight = Math.max(240, viewportH - headerH - statsH - bannerH - dockH - verticalMargins);
-        const maxAllowedWidth = Math.min(420, viewportW - 24);
-
-        // Giữ nguyên tỉ lệ logic 420 : 560 (3 : 4)
-        const aspectRatio = LOGIC_WIDTH / LOGIC_HEIGHT;
-        let targetHeight = availableHeight;
-        let targetWidth = targetHeight * aspectRatio;
-
-        if (targetWidth > maxAllowedWidth) {
-          targetWidth = maxAllowedWidth;
-          targetHeight = targetWidth / aspectRatio;
-        }
-
-        container.style.width = `${Math.floor(targetWidth)}px`;
-        container.style.height = `${Math.floor(targetHeight)}px`;
-
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.canvas.width = Math.floor(targetWidth * dpr);
-        this.canvas.height = Math.floor(targetHeight * dpr);
-        this.scaleFactor = this.canvas.width / LOGIC_WIDTH;
-      }
-
-      checkBoundaryCondition(dt) {
+      checkDangerLine(dt) {
         if (this.isGameOver) return;
 
-        const now = performance.now();
-        const bodies = Composite.allBodies(this.engine.world);
-        let isAnyFruitOverLine = false;
+        const bodies = Matter.Composite.allBodies(this.world);
+        let isAnyFruitAboveLine = false;
 
         for (const body of bodies) {
-          if (body.label !== 'fruit') continue;
-          if (now - body.spawnTime < 1400) continue;
+          if (body.isStatic || body.label !== 'fruit') continue;
 
-          const fruitTopY = body.position.y - FRUITS[body.fruitLevel].radius;
-          if (fruitTopY < DANGER_LINE_Y) {
-            isAnyFruitOverLine = true;
+          if (body.dropGraceTime > 0) {
+            body.dropGraceTime -= dt;
+            continue;
+          }
+
+          const topEdge = body.position.y - body.circleRadius * 0.85;
+          if (topEdge < DANGER_LINE_Y && body.speed < 2.2) {
+            isAnyFruitAboveLine = true;
             break;
           }
         }
@@ -2273,20 +2475,20 @@
         const dangerPill = document.getElementById('dangerPill');
         const dangerTimerText = document.getElementById('dangerTimerText');
 
-        if (isAnyFruitOverLine) {
-          this.dangerTimer += dt;
-          const remaining = Math.max(0, this.maxDangerTime - this.dangerTimer);
+        if (isAnyFruitAboveLine) {
+          this.dangerDuration += dt;
+          const remaining = Math.max(0, this.maxDangerTime - this.dangerDuration);
           if (!this.activeItemId) {
             dangerPill.classList.remove('hidden');
+            dangerTimerText.textContent = `${remaining.toFixed(1)}s`;
           }
-          dangerTimerText.textContent = `${remaining.toFixed(1)}s`;
 
-          if (this.dangerTimer >= this.maxDangerTime) {
+          if (this.dangerDuration >= this.maxDangerTime) {
             this.triggerGameOver();
           }
         } else {
-          this.dangerTimer = Math.max(0, this.dangerTimer - dt * 2.5);
-          if (this.dangerTimer === 0) {
+          this.dangerDuration = Math.max(0, this.dangerDuration - dt * 2.5);
+          if (this.dangerDuration === 0) {
             dangerPill.classList.add('hidden');
           }
         }
@@ -2294,240 +2496,373 @@
 
       triggerGameOver() {
         this.isGameOver = true;
+        this.canDrop = false;
         this.cancelActiveItem();
-        document.getElementById('dangerPill').classList.add('hidden');
         sound.playGameOver();
 
-        const isNewRecord = this.score > 0 && this.score >= this.highScore;
+        document.getElementById('dangerPill').classList.add('hidden');
         document.getElementById('finalScore').textContent = this.score.toLocaleString('vi-VN');
         document.getElementById('finalHighScore').textContent = this.highScore.toLocaleString('vi-VN');
-        document.getElementById('newRecordBadge').classList.toggle('hidden', !isNewRecord);
+
+        const badge = document.getElementById('newRecordBadge');
+        if (this.score > 0 && this.score >= this.highScore) {
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
         document.getElementById('gameOverOverlay').classList.remove('hidden');
       }
 
-      resetGame() {
-        const bodies = Composite.allBodies(this.engine.world);
-        bodies.forEach((b) => {
-          if (b.label === 'fruit') {
-            World.remove(this.engine.world, b);
-          }
-        });
+      /**
+       * =====================================================================
+       * 11. VÒNG LẶP CẬP NHẬT & VẼ CHÍNH
+       * =====================================================================
+       */
+      updateAndRender(timestamp) {
+        if (!this.lastFrameTime) this.lastFrameTime = timestamp;
+        const dt = Math.min(0.033, (timestamp - this.lastFrameTime) / 1000);
+        this.lastFrameTime = timestamp;
 
-        this.vfx.clear();
-        this.score = 0;
-        this.nextRewardScore = SCORE_MILESTONE_STEP;
-        this.inventory = [];
-        this.activeItemId = null;
-        this.swordDragStart = null;
-        this.swordDragCurrent = null;
-
-        this.isGameOver = false;
-        this.canDrop = true;
-        this.dangerTimer = 0;
-        this.comboCount = 0;
-
-        this.currentFruitLevel = pickBalancedDropLevel();
-        this.nextFruitLevel = pickBalancedDropLevel();
-
-        document.getElementById('scoreDisplay').textContent = '0';
-        document.getElementById('highScoreDisplay').textContent = this.highScore.toLocaleString('vi-VN');
-        document.getElementById('milestoneBar').style.width = '0%';
-        document.getElementById('nextMilestoneText').textContent = `${SCORE_MILESTONE_STEP.toLocaleString('vi-VN')}đ`;
-        document.getElementById('gameOverOverlay').classList.add('hidden');
-        document.getElementById('dangerPill').classList.add('hidden');
-        document.getElementById('activeItemBanner').classList.add('hidden');
-        document.getElementById('fruitPickerOverlay').classList.add('hidden');
-
-        this.renderInventory();
-        this.updateNextFruitUI();
-      }
-
-      updateAndRender(now) {
-        const dt = Math.min((now - this.lastFrameTime) / 1000, 0.05);
-        this.lastFrameTime = now;
-
-        if (!this.isGameOver) {
-          Engine.update(this.engine, (1000 / 60) * 0.5);
-          Engine.update(this.engine, (1000 / 60) * 0.5);
+        if (this.isStarted && !this.isGameOver) {
+          this.Engine.update(this.engine, 1000 / 60);
           this.checkProximityMerges();
-          this.checkBoundaryCondition(dt);
+          this.checkDangerLine(dt);
+        }
+
+        if (this.mouseHelperAnim) {
+          const anim = this.mouseHelperAnim;
+          anim.progress += dt * 2.4;
+          if (anim.progress >= 1) {
+            if (anim.fruitBody && !anim.fruitBody.isMerging) {
+              Matter.Body.setPosition(anim.fruitBody, { x: anim.destX, y: anim.destY });
+              Matter.Body.setVelocity(anim.fruitBody, { x: 0, y: 0.5 });
+              this.spawnBurstParticles(anim.destX, anim.destY, '#FBBF24', 12);
+            }
+            this.mouseHelperAnim = null;
+          } else {
+            const t = 1 - Math.pow(1 - anim.progress, 3);
+            const curX = anim.startX + (anim.destX - anim.startX) * t;
+            const curY = anim.startY + (anim.destY - anim.startY) * t - Math.sin(t * Math.PI) * 35;
+            if (anim.fruitBody && !anim.fruitBody.isMerging) {
+              Matter.Body.setPosition(anim.fruitBody, { x: curX, y: curY });
+              Matter.Body.setVelocity(anim.fruitBody, { x: 0, y: 0 });
+            }
+          }
         }
 
         const ctx = this.ctx;
-        const shake = this.vfx.getShakeOffset(dt);
-
         ctx.save();
-        ctx.scale(this.scaleFactor, this.scaleFactor);
         ctx.clearRect(0, 0, LOGIC_WIDTH, LOGIC_HEIGHT);
-        ctx.translate(shake.x, shake.y);
 
-        // 0. Bokeh nền
-        this.vfx.drawAmbientBackground(ctx, now);
+        if (this.shakeTime > 0) {
+          this.shakeTime -= dt;
+          const sx = (Math.random() - 0.5) * this.shakeIntensity;
+          const sy = (Math.random() - 0.5) * this.shakeIntensity;
+          ctx.translate(sx, sy);
+        }
 
-        // 1. Vùng nguy hiểm phía trên
-        const dangerAlpha = this.dangerTimer > 0 ? 0.14 + Math.sin(now * 0.015) * 0.08 : 0.04;
-        ctx.fillStyle = `rgba(239, 68, 68, ${dangerAlpha})`;
-        ctx.fillRect(0, 0, LOGIC_WIDTH, DANGER_LINE_Y);
+        this.bgBubbles.forEach(b => {
+          b.y -= b.speedY;
+          if (b.y < -30) {
+            b.y = LOGIC_HEIGHT + 30;
+            b.x = Math.random() * LOGIC_WIDTH;
+          }
+          const wobbleX = Math.sin(timestamp * 0.001 + b.phase) * 7;
+          ctx.beginPath();
+          ctx.arc(b.x + wobbleX, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = b.color;
+          ctx.fill();
+        });
 
-        // 2. Vạch giới hạn
+        const isDanger = this.dangerDuration > 0;
         ctx.save();
         ctx.beginPath();
         ctx.setLineDash([8, 6]);
-        ctx.moveTo(8, DANGER_LINE_Y);
-        ctx.lineTo(LOGIC_WIDTH - 8, DANGER_LINE_Y);
-        ctx.lineWidth = this.dangerTimer > 0 ? 3 : 2;
-        ctx.strokeStyle = this.dangerTimer > 0 ? '#EF4444' : 'rgba(239, 68, 68, 0.55)';
+        ctx.moveTo(10, DANGER_LINE_Y);
+        ctx.lineTo(LOGIC_WIDTH - 10, DANGER_LINE_Y);
+        ctx.lineWidth = isDanger ? 2.5 : 1.8;
+        ctx.strokeStyle = isDanger
+          ? `rgba(239, 68, 68, ${0.55 + Math.sin(timestamp * 0.015) * 0.45})`
+          : 'rgba(225, 29, 72, 0.34)';
         ctx.stroke();
 
-        ctx.font = "700 10px 'Nunito', sans-serif";
-        ctx.fillStyle = 'rgba(220, 38, 38, 0.7)';
-        ctx.textAlign = 'right';
-        ctx.fillText('VẠCH GIỚI HẠN', LOGIC_WIDTH - 12, DANGER_LINE_Y - 5);
+        ctx.fillStyle = isDanger ? 'rgba(220, 38, 38, 0.88)' : 'rgba(190, 18, 60, 0.45)';
+        ctx.font = '700 10px Nunito, sans-serif';
+        ctx.fillText('VẠCH GIỚI HẠN', 14, DANGER_LINE_Y - 5);
         ctx.restore();
 
-        // 3. Đường ngắm & Quả chuẩn bị thả (ẩn tạm khi đang dùng vật phẩm trên sân)
-        if (!this.isGameOver && this.canDrop && !this.activeItemId) {
-          const currentFruit = FRUITS[this.currentFruitLevel];
-          const previewY = this.calculateDropPreviewY(this.aimX, currentFruit.radius);
+        if (this.isStarted && !this.isGameOver && this.canDrop && !this.activeItemId) {
+          const previewFruit = FRUITS[this.currentFruitLevel];
+          const previewY = 48;
+          const landingY = this.getLandingPreviewY(this.aimX, previewFruit.radius);
 
           ctx.save();
-          const lineGrad = ctx.createLinearGradient(0, SPAWN_Y, 0, previewY);
-          lineGrad.addColorStop(0, 'rgba(212, 163, 115, 0.65)');
-          lineGrad.addColorStop(1, 'rgba(212, 163, 115, 0.12)');
           ctx.beginPath();
-          ctx.setLineDash([5, 5]);
-          ctx.moveTo(this.aimX, SPAWN_Y + currentFruit.radius);
-          ctx.lineTo(this.aimX, previewY);
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = lineGrad;
+          ctx.setLineDash([4, 5]);
+          ctx.moveTo(this.aimX, previewY + previewFruit.radius);
+          ctx.lineTo(this.aimX, landingY);
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(180, 83, 9, 0.25)';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(this.aimX, landingY, previewFruit.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(180, 83, 9, 0.2)';
+          ctx.lineWidth = 1.4;
           ctx.stroke();
           ctx.restore();
 
-          // Bóng mờ dự đoán điểm rơi
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(this.aimX, previewY, currentFruit.radius, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(180, 120, 70, 0.35)';
-          ctx.lineWidth = 1.8;
-          ctx.setLineDash([4, 4]);
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-          ctx.fill();
-          ctx.restore();
-
-          this.drawCloudDropper(ctx, this.aimX, SPAWN_Y - currentFruit.radius - 6);
-          drawFruitGraphic(ctx, this.aimX, SPAWN_Y, currentFruit.radius, this.currentFruitLevel, 0, 1, 1);
+          const floatOffset = Math.sin(timestamp * 0.006) * 2.2;
+          drawKawaiiFruit(ctx, this.currentFruitLevel, this.aimX, previewY + floatOffset, previewFruit.radius, 0);
         }
 
-        // 4. Vẽ toàn bộ hoa quả trong hộp
-        const bodies = Composite.allBodies(this.engine.world);
+        const bodies = Matter.Composite.allBodies(this.world);
         for (const body of bodies) {
-          if (body.label !== 'fruit') continue;
+          if (body.isStatic || body.label !== 'fruit') continue;
 
-          if (body.popScale < 1) {
-            body.popScale = Math.min(1, body.popScale + 0.14);
-          }
-          if (Math.abs(body.squash) > 0.005) {
-            body.squash *= 0.84;
-          } else {
-            body.squash = 0;
+          if (body.spawnScale < 1) {
+            body.spawnScale = Math.min(1, body.spawnScale + dt * 5.2);
           }
 
-          const scaleX = body.popScale * (1 + body.squash);
-          const scaleY = body.popScale * (1 - body.squash);
+          const s = body.spawnScale;
+          const stretch = s < 1 ? 1 + Math.sin(s * Math.PI) * 0.22 : 1;
+          const squash = s < 1 ? 1 - Math.sin(s * Math.PI) * 0.16 : 1;
 
-          const fruit = FRUITS[body.fruitLevel];
-          drawFruitGraphic(
+          drawKawaiiFruit(
             ctx,
+            body.fruitLevel,
             body.position.x,
             body.position.y,
-            fruit.radius,
-            body.fruitLevel,
+            body.circleRadius,
             body.angle,
-            scaleX,
-            scaleY
+            s * stretch,
+            s * squash
           );
 
-          // Nếu đang chọn vật phẩm Búa/Bom/Kiếm thì vẽ vòng sáng gợi ý nhẹ trên các quả
           if (this.activeItemId === 'hammer' || this.activeItemId === 'bomb') {
             ctx.save();
             ctx.beginPath();
-            ctx.arc(body.position.x, body.position.y, fruit.radius + 3, 0, Math.PI * 2);
-            ctx.strokeStyle = this.activeItemId === 'hammer' ? 'rgba(245, 158, 11, 0.5)' : 'rgba(239, 68, 68, 0.55)';
-            ctx.lineWidth = 2;
+            ctx.arc(body.position.x, body.position.y, body.circleRadius + 2, 0, Math.PI * 2);
             ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = this.activeItemId === 'hammer' ? 'rgba(245, 158, 11, 0.7)' : 'rgba(239, 68, 68, 0.75)';
             ctx.stroke();
             ctx.restore();
           }
         }
 
-        // 5. Vẽ đường kéo ngắm của Kiếm Ánh Sáng
+        if (this.mouseHelperAnim && this.mouseHelperAnim.fruitBody) {
+          const fb = this.mouseHelperAnim.fruitBody;
+          ctx.save();
+          ctx.font = '28px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🐭', fb.position.x, fb.position.y - fb.circleRadius - 4);
+          ctx.restore();
+        }
+
         if (this.activeItemId === 'sword' && this.swordDragStart && this.swordDragCurrent) {
           ctx.save();
           ctx.beginPath();
           ctx.moveTo(this.swordDragStart.x, this.swordDragStart.y);
           ctx.lineTo(this.swordDragCurrent.x, this.swordDragCurrent.y);
-          ctx.strokeStyle = '#0EA5E9';
-          ctx.lineWidth = 5;
-          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = 4;
           ctx.lineCap = 'round';
+          ctx.strokeStyle = '#0EA5E9';
+          ctx.shadowColor = '#38BDF8';
+          ctx.shadowBlur = 10;
           ctx.stroke();
+          ctx.restore();
+        }
 
-          ctx.fillStyle = '#38BDF8';
+        for (let i = this.slashEffects.length - 1; i >= 0; i--) {
+          const sl = this.slashEffects[i];
+          sl.life -= dt * 3.5;
+          if (sl.life <= 0) {
+            this.slashEffects.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = sl.life;
           ctx.beginPath();
-          ctx.arc(this.swordDragStart.x, this.swordDragStart.y, 6, 0, Math.PI * 2);
-          ctx.arc(this.swordDragCurrent.x, this.swordDragCurrent.y, 6, 0, Math.PI * 2);
+          ctx.moveTo(sl.x1, sl.y1);
+          ctx.lineTo(sl.x2, sl.y2);
+          ctx.lineWidth = 8 * sl.life;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.shadowColor = '#0284C7';
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+          const sw = this.shockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * 0.16;
+          sw.alpha -= 0.038;
+          if (sw.alpha <= 0) {
+            this.shockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
           ctx.fill();
           ctx.restore();
         }
 
-        // 6. Vẽ hiệu ứng hạt, sóng xung kích, chuột chạy & điểm số bay lên
-        this.vfx.updateAndDraw(ctx);
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.y += ft.vy;
+          ft.alpha -= 0.017;
+
+          if (ft.alpha <= 0) {
+            this.floatingTexts.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.alpha);
+          ctx.font = `800 ${ft.size}px Fredoka, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
 
         ctx.restore();
         requestAnimationFrame((t) => this.updateAndRender(t));
       }
-
-      drawCloudDropper(ctx, x, y) {
-        ctx.save();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.shadowColor = 'rgba(139, 90, 43, 0.15)';
-        ctx.shadowBlur = 6;
-        ctx.beginPath();
-        ctx.arc(x, y, 11, 0, Math.PI * 2);
-        ctx.arc(x - 10, y + 3, 8, 0, Math.PI * 2);
-        ctx.arc(x + 10, y + 3, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
     }
 
     /**
-     * ============================================================================
-     * 7. KHỞI TẠO TRÒ CHƠI & SỰ KIỆN NÚT BẤM
-     * ============================================================================
+     * =========================================================================
+     * 12. KHỞI TẠO ỨNG DỤNG & SỰ KIỆN NÚT BẤM
+     * =========================================================================
      */
     window.addEventListener('DOMContentLoaded', () => {
+      const startScene = new StartScreenScene('startBgCanvas', 'startCard');
+      startScene.start();
+
       const game = new SuikaGame();
       requestAnimationFrame((t) => game.updateAndRender(t));
+
+      // Xử lý nút CHƠI NGAY trên màn hình mở đầu với hiệu ứng nảy lún + hạt tung tóe + âm thanh marimba
+      const startScreenOverlay = document.getElementById('startScreenOverlay');
+      const btnStartGame = document.getElementById('btnStartGame');
+
+      btnStartGame.addEventListener('click', (e) => {
+        if (game.isStarted) return;
+
+        sound.init();
+        sound.playStartButtonPress();
+        btnStartGame.classList.add('is-pressed');
+
+        // Bắn hạt hoa quả/ánh sao tung tóe quanh nút bấm
+        const rect = btnStartGame.getBoundingClientRect();
+        const bx = rect.left + rect.width / 2;
+        const by = rect.top + rect.height / 2;
+        startScene.spawnBurst(bx - 55, by, '#34D399', 14);
+        startScene.spawnBurst(bx, by, '#FBBF24', 18);
+        startScene.spawnBurst(bx + 55, by, '#FB7185', 14);
+
+        setTimeout(() => {
+          startScreenOverlay.classList.add('start-exit');
+          setTimeout(() => {
+            startScene.stop();
+            startScreenOverlay.classList.add('hidden');
+            startScreenOverlay.classList.remove('start-exit');
+            btnStartGame.classList.remove('is-pressed');
+            game.isStarted = true;
+            game.resizeCanvas();
+          }, 340);
+        }, 160);
+      });
+
+      // Nút quay lại màn hình mở đầu khi bấm vào icon 🍉 góc trái
+      document.getElementById('btnHome').addEventListener('click', () => {
+        sound.playFruitBoop(3);
+        game.isStarted = false;
+        startScreenOverlay.classList.remove('hidden');
+        startScene.start();
+      });
 
       const btnSound = document.getElementById('btnSound');
       const soundIcon = document.getElementById('soundIcon');
       const soundText = document.getElementById('soundText');
 
       btnSound.addEventListener('click', () => {
-        const isMuted = sound.toggleMute();
-        soundIcon.textContent = isMuted ? '🔇' : '🔊';
-        soundText.textContent = isMuted ? 'Đã tắt' : 'Âm thanh';
-        btnSound.classList.toggle('bg-emerald-100', !isMuted);
-        btnSound.classList.toggle('bg-gray-200', isMuted);
+        sound.init();
+        const isEnabled = sound.toggle();
+        soundIcon.textContent = isEnabled ? '🔊' : '🔇';
+        soundText.textContent = isEnabled ? 'Âm thanh' : 'Đã tắt';
       });
 
       document.getElementById('btnRestart').addEventListener('click', () => {
+        sound.init();
         game.resetGame();
       });
+
       document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        sound.init();
         game.resetGame();
+      });
+
+      document.getElementById('btnCancelItem').addEventListener('click', () => {
+        game.cancelActiveItem();
+      });
+
+      document.getElementById('btnCancelPicker').addEventListener('click', () => {
+        game.cancelActiveItem();
+      });
+
+      const tooltipModal = document.getElementById('itemTooltipModal');
+      document.getElementById('btnCloseTooltip').addEventListener('click', () => {
+        tooltipModal.classList.add('hidden');
+      });
+      tooltipModal.addEventListener('click', (e) => {
+        if (e.target === tooltipModal) tooltipModal.classList.add('hidden');
+      });
+
+      const evoModal = document.getElementById('evolutionModal');
+      document.getElementById('btnEvolutionGuide').addEventListener('click', () => {
+        evoModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseEvolutionModal').addEventListener('click', () => {
+        evoModal.classList.add('hidden');
+      });
+      document.getElementById('btnDoneEvolutionModal').addEventListener('click', () => {
+        evoModal.classList.add('hidden');
+      });
+      evoModal.addEventListener('click', (e) => {
+        if (e.target === evoModal) evoModal.classList.add('hidden');
       });
 
       const modal = document.getElementById('howToPlayModal');
@@ -2544,24 +2879,6 @@
       modal.addEventListener('click', (e) => {
         if (e.target === modal) modal.classList.add('hidden');
       });
-
-      // Modal Vòng tiến hóa 14 quả trên thiết bị di động
-      const evoModal = document.getElementById('evolutionModal');
-      document.getElementById('btnEvolutionGuide').addEventListener('click', () => {
-        evoModal.classList.remove('hidden');
-      });
-      document.getElementById('btnCloseEvolutionModal').addEventListener('click', () => {
-        evoModal.classList.add('hidden');
-      });
-      document.getElementById('btnDoneEvolutionModal').addEventListener('click', () => {
-        evoModal.classList.add('hidden');
-      });
-      evoModal.addEventListener('click', (e) => {
-        if (e.target === evoModal) evoModal.classList.add('hidden');
-      });
-
-      // Cập nhật lại kích thước khung chơi ngay sau khi font và layout ổn định
-      setTimeout(() => game.resizeCanvas(), 100);
     });
   </script>
 </body>
